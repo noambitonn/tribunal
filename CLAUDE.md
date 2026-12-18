@@ -6,7 +6,7 @@ A CLI that runs a panel of 7 LLM agents (4 advocates, 3 judges) on a fixed case 
 ## Hard rules
 - Never merge or summarize the 3 verdicts into one answer.
 - Each agent runs in a separate call. Judges never see another judge's output.
-- Agents use only the charge sheet facts. Do not add facts.
+- Agents use only the charge sheet and the HBO series up to Season 8, Episode 6 as evidence. Do not add facts.
 - Prompts live in `prompts/` as separate files; change a prompt only by editing its file, and note the change in the commit message.
 - Never commit API keys. The key is read from the `OPENROUTER_API_KEY` environment variable.
 
