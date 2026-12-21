@@ -26,7 +26,7 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 - The 7 prompts live in `prompts/`, one file per agent (for example `prompts/judge-a-kant.md`), copied from the Case Asset Pack. The shared output format lives in its own file and is added to each prompt.
 - The charge sheet lives in `cases/TRB-JS-001.md`, copied unchanged from the Case Asset Pack (charge sheet, open questions and evidence rules). It is read at run time, never written into the code.
 - Order of a run: the 4 advocates run in parallel, each with the charge sheet only. Then the 3 judges run in parallel, each with the charge sheet, the 4 arguments and the verdict format, and nothing else.
-- The model name and a cost limit per run come from `tribunal.config.json`. The API key comes only from the `OPENROUTER_API_KEY` environment variable.
+- The model name and a cost limit per run come from `tribunal.config.json`. Turn 1 uses the free model `google/gemma-4-31b-it:free` with a limit of 0 USD per run. If its answers are too weak or it keeps failing, the model is changed in this file only. The API key comes only from the `OPENROUTER_API_KEY` environment variable.
 
 ## 4. Validation approach
 - Unit tests with the fake client cover: reading and checking the charge sheet, building each prompt, judge isolation (criterion 6), parsing and checking each output format, the retry rule, writing the protocol and the budget totals.
@@ -36,6 +36,7 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 ## 5. Known pitfalls
 - **A judge answers in prose.** Models often write "I lean towards justified" instead of the exact verdict word. The format check must accept only the 2 allowed words.
 - **A call times out or is rate-limited.** OpenRouter may answer with an error or take too long. Each call has a time limit, and errors are retried once before the run stops.
+- **The free quota runs out.** Without bought credits, OpenRouter allows 20 requests per minute and 50 per day on free models, and failed requests count too. One run needs at least 7 requests, so tests never call the real model.
 - **The charge sheet is incomplete.** A missing Question or Allowed verdicts field must stop the run before any model is called.
 - **Facts from outside the record.** Models know the novels and fan theories. The only allowed evidence is the charge sheet and the HBO series up to Season 8, Episode 6. Every prompt repeats the evidence rules from the Case Asset Pack.
 - **Costs grow quietly.** Seven calls per run, plus retries. After each call the run adds up the cost so far, and stops before the next call once the limit in `tribunal.config.json` is passed.
@@ -49,5 +50,4 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 - Any overall or majority answer, now or later.
 
 ## Open questions
-- Which single model to use in turn 1, and how much one run may cost at most.
 - Whether the course expects the Tribunal as a web app from an earlier turn (to ask the lecturer on 20.12).
