@@ -26,11 +26,13 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 - The 7 prompts live in `prompts/`, one file per agent (for example `prompts/judge-a-kant.md`), copied from the Case Asset Pack. The shared output format lives in its own file and is added to each prompt.
 - The charge sheet lives in `cases/TRB-JS-001.md`, copied unchanged from the Case Asset Pack (charge sheet, open questions and evidence rules). It is read at run time, never written into the code.
 - Order of a run: the 4 advocates run in parallel, each with the charge sheet only. Then the 3 judges run in parallel, each with the charge sheet, the 4 arguments and the verdict format, and nothing else.
+- The judges read the arguments with the sides alternating: Jon Snow, Daenerys Targaryen, Tyrion Lannister, Grey Worm. A run can also use the reversed order.
 - The model name and a cost limit per run come from `tribunal.config.json`. Turn 1 uses the free model `google/gemma-4-31b-it:free` with a limit of 0 USD per run. If its answers are too weak or it keeps failing, the model is changed in this file only. The API key comes only from the `OPENROUTER_API_KEY` environment variable.
 
 ## 4. Validation approach
 - Unit tests with the fake client cover: reading and checking the charge sheet, building each prompt, judge isolation (criterion 6), parsing and checking each output format, the retry rule, writing the protocol and the budget totals.
 - A judge or advocate answer that does not match its format gets one retry with a reminder of the format. A second failure stops the run with an error naming the agent. A wrong answer never reaches the protocol silently.
+- Order check: the judges rule twice on the same 4 arguments, once in the normal order and once reversed. Each judge is compared only with itself. If a verdict changes, the normal order is repeated to see whether the judge is unstable even without a change of order. The result is reported openly in `docs/verification-log.md`, and no run is hidden.
 - One real run with the chosen model is kept in `runs/` as evidence, and I read the whole protocol against the success criteria. What I find goes into `docs/verification-log.md`.
 
 ## 5. Known pitfalls
@@ -41,6 +43,7 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 - **Facts from outside the record.** Models know the novels and fan theories. The only allowed evidence is the charge sheet and the HBO series up to Season 8, Episode 6. Every prompt repeats the evidence rules from the Case Asset Pack.
 - **Costs grow quietly.** Seven calls per run, plus retries. After each call the run adds up the cost so far, and stops before the next call once the limit in `tribunal.config.json` is passed.
 - **The key leaks.** The API key is never written to a file, a log or the protocol. `.env` is in `.gitignore`.
+- **The speaking order sways a judge.** Models can favour what they read first or last. The sides alternate, the judges are told that the order has no meaning, and the order check above measures what is left.
 - **Judges see each other.** Running judges one after another makes it easy to pass earlier results by mistake. Judges get only the inputs listed in the Architecture section.
 
 ## Out of scope for turn 1
