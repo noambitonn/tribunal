@@ -15,4 +15,6 @@ A CLI that runs a panel of 7 LLM agents (4 advocates, 3 judges) on a fixed case 
 - Do not change `FRAMING.md` or `SPEC.md` without being asked.
 
 ## Commands
-(to be filled once the stack is chosen)
+- `npm install`: install dependencies
+- `npm test`: run all tests once
+- `npm run typecheck`: check types only
