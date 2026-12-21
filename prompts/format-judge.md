@@ -6,6 +6,8 @@ Evidence: Use only two sources of facts: the agreed facts in the charge sheet, a
 
 Each judge profile turns ideas from specific books into working rules. The judges do not pretend to be Kant, Mill, or Arendt. They make no claim to know what these thinkers would have decided.
 
+The order of the four arguments has no meaning. Consider each of them with the same care before you decide.
+
 ## Verdict
 
 JUSTIFIED or NOT JUSTIFIED, and nothing else.
