@@ -4,7 +4,7 @@ import { parseChargeSheet } from '../src/charge-sheet.ts';
 import type { AgentInput } from '../src/messages.ts';
 import type { ModelClient } from '../src/model-client.ts';
 import { budgetJson, promptsLogJson, protocolMarkdown } from '../src/run-files.ts';
-import { runTribunal } from '../src/tribunal.ts';
+import { runTribunal, TribunalStopped } from '../src/tribunal.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const sheet = parseChargeSheet(read('cases/TRB-JS-001.md'));
@@ -78,8 +78,12 @@ test('a wrong answer is asked again and both calls are counted', async () => {
 
 test('stops before the next call once the cost limit is passed', async () => {
   const { client, inputs } = fakeClient(answers, 0.01);
-  await expect(runTribunal({ sheet, prompts, client, costLimitUsd: 0 })).rejects.toThrow('The cost limit of 0 USD was passed');
+  const stopped = await runTribunal({ sheet, prompts, client, costLimitUsd: 0 }).catch((error) => error);
+  expect(stopped).toBeInstanceOf(TribunalStopped);
+  expect(stopped.message).toContain('The cost limit of 0 USD was passed');
   expect(inputs.length).toBeLessThan(7);
+  expect(stopped.calls).toHaveLength(inputs.length);
+  expect(JSON.parse(promptsLogJson(stopped))[0].answer).toContain('## Position');
 });
 
 test('the protocol keeps the 3 verdicts apart and never counts them', async () => {

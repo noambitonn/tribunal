@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parseChargeSheet } from './charge-sheet.ts';
 import { createOpenRouterClient } from './model-client.ts';
 import { budgetJson, promptsLogJson, protocolMarkdown } from './run-files.ts';
-import { runTribunal } from './tribunal.ts';
+import { runTribunal, TribunalStopped } from './tribunal.ts';
 
 interface Config {
   readonly model: string;
@@ -35,13 +35,24 @@ try {
     prompts: { advocateFormat: prompt('format-advocate.md'), judgeFormat: prompt('format-judge.md'), profile: prompt },
   });
 
-  const folder = join('runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
-  mkdirSync(folder, { recursive: true });
+  const folder = newRunFolder('');
   writeFileSync(join(folder, 'protocol.md'), protocolMarkdown(result));
   writeFileSync(join(folder, 'budget.json'), budgetJson(result));
   writeFileSync(join(folder, 'prompts.log.json'), promptsLogJson(result));
   console.log(`Done: ${folder}/protocol.md`);
 } catch (error) {
   console.error(`The run stopped: ${(error as Error).message}`);
+  if (error instanceof TribunalStopped && error.calls.length > 0) {
+    const folder = newRunFolder('-stopped');
+    writeFileSync(join(folder, 'budget.json'), budgetJson(error));
+    writeFileSync(join(folder, 'prompts.log.json'), promptsLogJson(error));
+    console.error(`The calls made so far are in ${folder}`);
+  }
   process.exit(1);
+}
+
+function newRunFolder(suffix: string): string {
+  const folder = join('runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-') + suffix);
+  mkdirSync(folder, { recursive: true });
+  return folder;
 }

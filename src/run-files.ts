@@ -1,4 +1,4 @@
-import type { TribunalResult } from './tribunal.ts';
+import type { Call, TribunalResult } from './tribunal.ts';
 
 /** The protocol: the case, the 4 arguments, then each verdict in its own section. It never combines the verdicts. */
 export function protocolMarkdown(result: TribunalResult): string {
@@ -15,7 +15,7 @@ export function protocolMarkdown(result: TribunalResult): string {
   ].join('\n\n') + '\n';
 }
 
-export function budgetJson(result: TribunalResult): string {
+export function budgetJson(result: { readonly calls: readonly Call[] }): string {
   const calls = result.calls.map(({ agent, reply }) => ({
     agent,
     model: reply.model,
@@ -35,9 +35,9 @@ export function budgetJson(result: TribunalResult): string {
   return `${JSON.stringify({ calls, totals }, null, 2)}\n`;
 }
 
-/** The exact input of every call, so anyone can check what each agent was shown. */
-export function promptsLogJson(result: TribunalResult): string {
-  const log = result.calls.map(({ agent, input }) => ({ agent, system: input.system, user: input.user }));
+/** The exact input and answer of every call, so anyone can check what each agent was shown and what it said. */
+export function promptsLogJson(result: { readonly calls: readonly Call[] }): string {
+  const log = result.calls.map(({ agent, input, reply }) => ({ agent, system: input.system, user: input.user, answer: reply.text }));
   return `${JSON.stringify(log, null, 2)}\n`;
 }
 

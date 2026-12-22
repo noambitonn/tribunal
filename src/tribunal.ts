@@ -25,6 +25,15 @@ export interface TribunalResult {
   readonly calls: readonly Call[];
 }
 
+/** A run that stopped part way. It keeps the calls made so far, so they can be saved and checked. */
+export class TribunalStopped extends Error {
+  readonly calls: readonly Call[];
+  constructor(cause: Error, calls: readonly Call[]) {
+    super(cause.message);
+    this.calls = calls;
+  }
+}
+
 export interface TribunalOptions {
   readonly sheet: ChargeSheet;
   readonly prompts: Prompts;
@@ -49,23 +58,31 @@ export async function runTribunal(options: TribunalOptions): Promise<TribunalRes
     return reply;
   };
 
-  const args = await Promise.all(
-    ADVOCATES.map(async (advocate) => {
-      const input = advocateInput(prompts.profile(advocate.promptFile), prompts.advocateFormat, sheet);
-      const answer = await askAgent(advocate.name, clientFor(advocate.name), input, advocateProblems);
-      return { advocate, text: answer.text };
-    }),
-  );
+  try {
+    return await run();
+  } catch (error) {
+    throw new TribunalStopped(error as Error, calls);
+  }
 
-  const verdicts = await Promise.all(
-    JUDGES.map(async (judge) => {
-      const input = judgeInput(prompts.profile(judge.promptFile), prompts.judgeFormat, sheet, args, order);
-      const answer = await askAgent(judge.name, clientFor(judge.name), input, (text) =>
-        judgeProblems(text, sheet.allowedVerdicts),
-      );
-      return { judge, text: answer.text };
-    }),
-  );
+  async function run(): Promise<TribunalResult> {
+    const args = await Promise.all(
+      ADVOCATES.map(async (advocate) => {
+        const input = advocateInput(prompts.profile(advocate.promptFile), prompts.advocateFormat, sheet);
+        const answer = await askAgent(advocate.name, clientFor(advocate.name), input, advocateProblems);
+        return { advocate, text: answer.text };
+      }),
+    );
 
-  return { sheet, order, arguments: args, verdicts, calls };
+    const verdicts = await Promise.all(
+      JUDGES.map(async (judge) => {
+        const input = judgeInput(prompts.profile(judge.promptFile), prompts.judgeFormat, sheet, args, order);
+        const answer = await askAgent(judge.name, clientFor(judge.name), input, (text) =>
+          judgeProblems(text, sheet.allowedVerdicts),
+        );
+        return { judge, text: answer.text };
+      }),
+    );
+
+    return { sheet, order, arguments: args, verdicts, calls };
+  }
 }
