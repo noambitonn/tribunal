@@ -8,6 +8,7 @@ import { runTribunal } from './tribunal.ts';
 interface Config {
   readonly model: string;
   readonly costLimitUsd: number;
+  readonly timeoutSeconds: number;
 }
 
 const casePath = process.argv[2];
@@ -20,7 +21,11 @@ try {
   const sheet = parseChargeSheet(readFileSync(casePath, 'utf8'));
   const config = JSON.parse(readFileSync('tribunal.config.json', 'utf8')) as Config;
   const prompt = (file: string) => readFileSync(join('prompts', file), 'utf8');
-  const client = createOpenRouterClient({ apiKey: process.env.OPENROUTER_API_KEY, model: config.model });
+  const client = createOpenRouterClient({
+    apiKey: process.env.OPENROUTER_API_KEY,
+    model: config.model,
+    timeoutMs: config.timeoutSeconds * 1000,
+  });
 
   console.log(`Case ${sheet.caseId}: asking 4 advocates, then 3 judges, with ${config.model}.`);
   const result = await runTribunal({

@@ -1,4 +1,5 @@
 {
-  "model": "google/gemma-4-31b-it:free",
-  "costLimitUsd": 0
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "costLimitUsd": 0,
+  "timeoutSeconds": 300
 }

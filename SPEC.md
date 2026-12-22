@@ -27,7 +27,7 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 - The charge sheet lives in `cases/TRB-JS-001.md`, copied unchanged from the Case Asset Pack (charge sheet, open questions and evidence rules). It is read at run time, never written into the code.
 - Order of a run: the 4 advocates run in parallel, each with the charge sheet only. Then the 3 judges run in parallel, each with the charge sheet, the 4 arguments and the verdict format, and nothing else.
 - The judges read the arguments with the sides alternating: Jon Snow, Daenerys Targaryen, Tyrion Lannister, Grey Worm. A run can also use the reversed order.
-- The model name and a cost limit per run come from `tribunal.config.json`. Turn 1 uses the free model `google/gemma-4-31b-it:free` with a limit of 0 USD per run. If its answers are too weak or it keeps failing, the model is changed in this file only. The API key comes only from the `OPENROUTER_API_KEY` environment variable.
+- The model name and a cost limit per run come from `tribunal.config.json`. Turn 1 uses a free model with a limit of 0 USD per run. It started with `google/gemma-4-31b-it:free`, which kept answering that it was rate-limited, so it moved to `nvidia/nemotron-3.5-lightning:free`. That model needed 137 seconds for one advocate, so the file also sets the time limit of each call. The model is changed in this file only. The API key comes only from the `OPENROUTER_API_KEY` environment variable.
 
 ## 4. Validation approach
 - Unit tests with the fake client cover: reading and checking the charge sheet, building each prompt, judge isolation (criterion 6), parsing and checking each output format, the retry rule, writing the protocol and the budget totals.
