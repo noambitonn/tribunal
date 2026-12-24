@@ -1,8 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseChargeSheet } from './charge-sheet.ts';
+import type { SpeakingOrder } from './messages.ts';
 import { createOpenRouterClient } from './model-client.ts';
 import { budgetJson, promptsLogJson, protocolMarkdown } from './run-files.ts';
+import { savedArguments } from './saved-run.ts';
 import { runTribunal, TribunalStopped } from './tribunal.ts';
 
 interface Config {
@@ -11,9 +13,23 @@ interface Config {
   readonly timeoutSeconds: number;
 }
 
-const casePath = process.argv[2];
-if (!casePath) {
-  console.error('Usage: npm run tribunal -- cases/TRB-JS-001.md');
+const USAGE = [
+  'Usage: npm run tribunal -- cases/TRB-JS-001.md [--order normal|reversed] [--arguments-from runs/<folder>]',
+  '  --order           the order in which the judges read the arguments (normal by default)',
+  '  --arguments-from  reuse the arguments of an earlier run and ask only the judges',
+].join('\n');
+
+const [casePath, ...flags] = process.argv.slice(2);
+const flag = (name: string) => {
+  const index = flags.indexOf(name);
+  return index === -1 ? undefined : flags[index + 1];
+};
+const order = (flag('--order') ?? 'normal') as SpeakingOrder;
+const argumentsFrom = flag('--arguments-from');
+const known = new Set(['--order', '--arguments-from']);
+const badFlag = flags.some((value, index) => index % 2 === 0 && !known.has(value)) || flags.length % 2 === 1;
+if (!casePath || casePath.startsWith('--') || badFlag || !['normal', 'reversed'].includes(order)) {
+  console.error(USAGE);
   process.exit(1);
 }
 
@@ -27,10 +43,18 @@ try {
     timeoutMs: config.timeoutSeconds * 1000,
   });
 
-  console.log(`Case ${sheet.caseId}: asking 4 advocates, then 3 judges, with ${config.model}.`);
+  const saved = argumentsFrom
+    ? { from: argumentsFrom, arguments: savedArguments(readFileSync(join(argumentsFrom, 'prompts.log.json'), 'utf8')) }
+    : undefined;
+
+  const who = saved ? `3 judges on the arguments of ${argumentsFrom}` : '4 advocates, then 3 judges';
+  console.log(`Case ${sheet.caseId}: asking ${who}, in ${order} order, with ${config.model}.`);
+  console.log('This usually takes several minutes. Nothing is printed until it ends.');
   const result = await runTribunal({
     sheet,
     client,
+    order,
+    savedArguments: saved,
     costLimitUsd: config.costLimitUsd,
     prompts: { advocateFormat: prompt('format-advocate.md'), judgeFormat: prompt('format-judge.md'), profile: prompt },
   });

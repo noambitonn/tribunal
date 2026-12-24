@@ -2,7 +2,7 @@ import { advocateProblems, judgeProblems } from './answer-format.ts';
 import { ADVOCATES, JUDGES, type Advocate, type Judge } from './agents.ts';
 import { askAgent, type Exchange } from './ask.ts';
 import type { ChargeSheet } from './charge-sheet.ts';
-import { advocateInput, judgeInput, type SpeakingOrder } from './messages.ts';
+import { advocateInput, judgeInput, type Argument, type SpeakingOrder } from './messages.ts';
 import type { ModelClient } from './model-client.ts';
 
 export interface Prompts {
@@ -19,6 +19,8 @@ export interface Call extends Exchange {
 export interface TribunalResult {
   readonly sheet: ChargeSheet;
   readonly order: SpeakingOrder;
+  /** The earlier run whose arguments the judges read, when the advocates were not asked again. */
+  readonly argumentsFrom?: string;
   readonly arguments: readonly { readonly advocate: Advocate; readonly text: string }[];
   readonly verdicts: readonly { readonly judge: Judge; readonly text: string }[];
   /** Every model call in the order it finished, rejected answers included. */
@@ -40,11 +42,13 @@ export interface TribunalOptions {
   readonly client: ModelClient;
   readonly costLimitUsd: number;
   readonly order?: SpeakingOrder;
+  /** Arguments of an earlier run. When given, the advocates are not asked and only the judges run. */
+  readonly savedArguments?: { readonly from: string; readonly arguments: readonly Argument[] };
 }
 
 /** The 4 advocates run in parallel, then the 3 judges run in parallel on the 4 arguments. */
 export async function runTribunal(options: TribunalOptions): Promise<TribunalResult> {
-  const { sheet, prompts, costLimitUsd, order = 'normal' } = options;
+  const { sheet, prompts, costLimitUsd, order = 'normal', savedArguments } = options;
   const calls: Call[] = [];
   let spentUsd = 0;
 
@@ -65,13 +69,14 @@ export async function runTribunal(options: TribunalOptions): Promise<TribunalRes
   }
 
   async function run(): Promise<TribunalResult> {
-    const args = await Promise.all(
+    const args = savedArguments?.arguments ??
+      (await Promise.all(
       ADVOCATES.map(async (advocate) => {
         const input = advocateInput(prompts.profile(advocate.promptFile), prompts.advocateFormat, sheet);
         const answer = await askAgent(advocate.name, clientFor(advocate.name), input, advocateProblems);
         return { advocate, text: answer.text };
       }),
-    );
+    ));
 
     const verdicts = await Promise.all(
       JUDGES.map(async (judge) => {
@@ -83,6 +88,6 @@ export async function runTribunal(options: TribunalOptions): Promise<TribunalRes
       }),
     );
 
-    return { sheet, order, arguments: args, verdicts, calls };
+    return { sheet, order, argumentsFrom: savedArguments?.from, arguments: args, verdicts, calls };
   }
 }

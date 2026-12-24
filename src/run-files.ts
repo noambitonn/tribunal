@@ -8,6 +8,7 @@ export function protocolMarkdown(result: TribunalResult): string {
     `# Protocol of case ${sheet.caseId}`,
     `**Question:** ${sheet.question}`,
     `**Model:** ${model}. **Speaking order:** ${result.order}.`,
+    ...(result.argumentsFrom ? [`**Arguments:** reused from \`${result.argumentsFrom}\`. Only the judges were asked in this run.`] : []),
     '## Arguments',
     ...result.arguments.map(({ advocate, text }) => `### ${advocate.name} (${advocate.side})\n\n${shiftHeadings(text)}`),
     '## Verdicts',
