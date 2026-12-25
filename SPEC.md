@@ -53,4 +53,4 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 - Any overall or majority answer, now or later.
 
 ## Open questions
-- Whether the course expects the Tribunal as a web app from an earlier turn (to ask the lecturer on 20.12).
+- None for turn 1. The course page says that everything outside the case and the protocol is the student's own design, so a command-line tool is enough.
