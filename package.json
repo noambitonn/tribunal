@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "tribunal": "node --env-file-if-exists=.env src/cli.ts",
     "typecheck": "tsc --noEmit",
