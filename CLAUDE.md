@@ -14,6 +14,20 @@ A CLI that runs a panel of 7 LLM agents (4 advocates, 3 judges) on a fixed case 
 - Work in small steps. Run tests before declaring a task done.
 - Do not change `FRAMING.md` or `SPEC.md` without being asked.
 
+## Stop and ask first
+Stop and ask Noam before you:
+- push, merge, open or close a pull request, or change anything on GitHub;
+- run a real trial (`npm run tribunal`): it uses the free daily quota of 50 requests and takes several minutes;
+- change the model, raise the cost limit above 0, or do anything that may cost money;
+- change `FRAMING.md`, `SPEC.md`, or an agent profile in `prompts/` (they come from the case pack);
+- delete or rewrite a kept run in `runs/`, or a past entry in `docs/verification-log.md`;
+- loosen a format check so that a failing answer passes.
+
+Also stop and say so, instead of guessing, when:
+- a check fails twice in a row for the same reason;
+- the charge sheet or the series does not settle a fact that a fix depends on;
+- a step turns out bigger than the one that was approved.
+
 ## Commands
 - `npm install`: install dependencies
 - `npm test`: run all tests once
