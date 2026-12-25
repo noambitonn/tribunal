@@ -18,3 +18,4 @@ A CLI that runs a panel of 7 LLM agents (4 advocates, 3 judges) on a fixed case 
 - `npm install`: install dependencies
 - `npm test`: run all tests once
 - `npm run typecheck`: check types only
+- `npm run tribunal -- cases/TRB-JS-001.md`: one real run (needs `OPENROUTER_API_KEY`, uses the free daily quota, takes several minutes). Options: `--order normal|reversed`, `--arguments-from runs/<folder>`
