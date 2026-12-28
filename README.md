@@ -43,7 +43,7 @@ npm test
 npm run tribunal -- cases/TRB-JS-001.md
 ```
 
-The program prints two lines and then nothing until it ends. **This is expected.** The 7 agents answer one by one through a free model, and the runs so far took 8 to 12 minutes. Each call has a time limit of 5 minutes, set in `tribunal.config.json`.
+The program prints two lines and then nothing until it ends. **This is expected.** The 4 advocates answer at the same time, and then the 3 judges answer at the same time. A free model is slow, and the runs so far took 8 to 12 minutes. Each call has a time limit of 5 minutes, set in `tribunal.config.json`.
 
 ### Daily limit
 
@@ -111,5 +111,5 @@ Any model name from [openrouter.ai/models](https://openrouter.ai/models) works. 
 | `src/` | The program |
 | `tests/` | Tests with a fake model |
 | `runs/` | Kept runs (see above) |
-| `docs/` | The verification log, and the README check by Eyal |
+| `docs/` | The verification log, the record of the work with the coding agent, and the README check by Eyal |
 | `CLAUDE.md` | Rules for the AI coding agent that works on this project |

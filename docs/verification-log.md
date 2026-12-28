@@ -23,7 +23,7 @@ The model was changed to `nvidia/nemotron-3.5-lightning:free` in `tribunal.confi
 
 ## 23.12.2026: a first run on another computer (Eyal)
 
-Eyal followed the repository from a fresh copy on Windows. His notes are in `docs/readme-check.md` on the `readme-check` branch.
+Eyal followed the repository from a fresh copy on Windows. His notes are in `docs/readme-check.md`, merged into main on 24.12.
 
 - His run stopped on Judge B. The first answer had only one reason. The second had the headings without `## `.
 - In his run, Judge C answered NOT JUSTIFIED, where it had answered JUSTIFIED on 22.12. The advocates had written new arguments, so this did not show the cause.
