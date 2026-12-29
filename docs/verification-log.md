@@ -61,3 +61,22 @@ Eyal followed the repository from a fresh copy on Windows. His notes are in `doc
 
 - **Result:** with the same input and order, Judge A gave the same verdict in all 5 runs. Judge C changed its verdict 2 times out of 5, and Judge B once.
 - **Next:** the same 3 runs with temperature 0.
+
+## 29.12.2026: judges at temperature 0
+
+- **Changed first:** `tribunal.config.json` now sets `"temperature": 0`. The protocol and the budget show it for every call.
+- **What:** the same 3 runs as above, on the same arguments and in the same order, now at temperature 0.
+- **Runs:** `runs/2026-12-29T11-16-41-stopped`, `runs/2026-12-29T11-20-52` and `runs/2026-12-29T11-23-11`. 10 calls, 0 USD. The first run stopped on Judge B: its first answer had the headings without `## `, the second with `# `. The other two finished with no retry.
+
+| Judge | 0, run 1 | 0, run 2 | 0, run 3 |
+|---|---|---|---|
+| A (Kant) | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED |
+| B (Mill) | JUSTIFIED, then NOT JUSTIFIED, both rejected for format | JUSTIFIED | JUSTIFIED |
+| C (Arendt) | NOT JUSTIFIED | NOT JUSTIFIED | JUSTIFIED |
+
+- **Result:**
+  - Judge A stayed the same, as before.
+  - Judge C still changed its verdict once in 3 runs. Temperature 0 did not make it stable with this model.
+  - Judge B gave two different verdicts inside one run, with the same input. Both answers were rejected for format, so they do not count as verdicts, but they show that the model still varies at temperature 0.
+  - With 3 runs on each side, this does not show that temperature 0 helps. A free provider may also not follow the setting exactly.
+- **Next:** the same measurement with Gemini, to see whether the instability comes from the model or from the profiles.

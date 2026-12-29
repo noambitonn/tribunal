@@ -1,5 +1,6 @@
 {
   "model": "nvidia/nemotron-3.5-lightning:free",
   "costLimitUsd": 0,
-  "timeoutSeconds": 300
+  "timeoutSeconds": 300,
+  "temperature": 0
 }

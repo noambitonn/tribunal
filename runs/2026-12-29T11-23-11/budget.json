@@ -1,0 +1,38 @@
+{
+  "calls": [
+    {
+      "agent": "Judge A",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 4150,
+      "tokensOut": 4981,
+      "costUsd": 0,
+      "seconds": 87.409547,
+      "temperature": 0
+    },
+    {
+      "agent": "Judge C",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 4165,
+      "tokensOut": 4947,
+      "costUsd": 0,
+      "seconds": 91.655838,
+      "temperature": 0
+    },
+    {
+      "agent": "Judge B",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 4168,
+      "tokensOut": 8723,
+      "costUsd": 0,
+      "seconds": 139.195905,
+      "temperature": 0
+    }
+  ],
+  "totals": {
+    "calls": 3,
+    "tokensIn": 12483,
+    "tokensOut": 18651,
+    "costUsd": 0,
+    "seconds": 318.26129
+  }
+}
