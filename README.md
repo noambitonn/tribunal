@@ -2,6 +2,8 @@
 
 A command-line tool that puts one moral question before a panel of AI agents. Four advocates argue the case: was Jon Snow justified in killing Daenerys Targaryen? Then three judges rule on it separately, each from a different principle. The tool writes the arguments and the three verdicts side by side. It never combines them into one answer.
 
+A two-person project by Noam ([@noambitonn](https://github.com/noambitonn)) and Eyal ([@eyalr321](https://github.com/eyalr321)), for the course Agentic Software Engineering.
+
 - Why, and what counts as done: [`FRAMING.md`](FRAMING.md)
 - What is built and how it is checked: [`SPEC.md`](SPEC.md)
 - What the real runs showed: [`docs/verification-log.md`](docs/verification-log.md)
@@ -111,5 +113,5 @@ Any model name from [openrouter.ai/models](https://openrouter.ai/models) works. 
 | `src/` | The program |
 | `tests/` | Tests with a fake model |
 | `runs/` | Kept runs (see above) |
-| `docs/` | The verification log, the record of the work with the coding agent, and the README check by Eyal |
+| `docs/` | The verification log, the record of the work with the coding agent, and the setup check on a second computer, on Windows |
 | `CLAUDE.md` | Rules for the AI coding agent that works on this project |

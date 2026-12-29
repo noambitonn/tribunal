@@ -10,7 +10,7 @@ Case: TRB-JS-001, *was Jon Snow justified in killing Daenerys Targaryen?* (from 
 ## Stakeholders
 - **The reader** of the protocol: wants clear, separate, reasoned verdicts.
 - **The course lecturer**: grades the discipline shown in the repository trail.
-- **Me (the engineer)**: frames, specifies and verifies the agents' work.
+- **Us, Noam and Eyal (the engineers)**: frame, specify and verify the agents' work.
 - **The parties written about** (Jon, Daenerys): the system must represent them fairly and stay within the agreed facts.
 - **Model providers via OpenRouter**: the project depends on them without employing them (cost, latency, availability).
 

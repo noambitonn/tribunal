@@ -33,7 +33,7 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 - Unit tests with the fake client cover: reading and checking the charge sheet, building each prompt, judge isolation (criterion 6), parsing and checking each output format, the retry rule, writing the protocol and the budget totals.
 - A judge or advocate answer that does not match its format gets one retry with a reminder of the format. A second failure stops the run with an error naming the agent. A wrong answer never reaches the protocol silently.
 - Order check: the judges rule twice on the same 4 arguments, once in the normal order and once reversed. Each judge is compared only with itself. If a verdict changes, the normal order is repeated to see whether the judge is unstable even without a change of order. The result is reported openly in `docs/verification-log.md`, and no run is hidden.
-- One real run with the chosen model is kept in `runs/` as evidence, and I read the whole protocol against the success criteria. What I find goes into `docs/verification-log.md`.
+- One real run with the chosen model is kept in `runs/` as evidence, and we read the whole protocol against the success criteria. What we find goes into `docs/verification-log.md`.
 
 ## 5. Known pitfalls
 - **A judge answers in prose.** Models often write "I lean towards justified" instead of the exact verdict word. The format check must accept only the 2 allowed words.

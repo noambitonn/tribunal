@@ -15,7 +15,7 @@ A CLI that runs a panel of 7 LLM agents (4 advocates, 3 judges) on a fixed case 
 - Do not change `FRAMING.md` or `SPEC.md` without being asked.
 
 ## Stop and ask first
-Stop and ask Noam before you:
+Stop and ask the person you work with (Noam or Eyal) before you:
 - push, merge, open or close a pull request, or change anything on GitHub;
 - run a real trial (`npm run tribunal`): it uses the free daily quota of 50 requests and takes several minutes;
 - change the model, raise the cost limit above 0, or do anything that may cost money;
