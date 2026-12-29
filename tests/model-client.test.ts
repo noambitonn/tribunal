@@ -76,9 +76,9 @@ test('Gemini gets the same request at its own address, and its free calls are re
 
 test('reads a Gemini error, which comes as a list, and retries it when it is busy', async () => {
   const busy = { status: 503, body: [{ error: { code: 503, message: 'high demand' } }] };
-  const { client, requests } = setupWith({ provider: 'gemini' }, busy, busy);
-  await expect(client(input)).rejects.toThrow('Gemini error 503: high demand');
-  expect(requests).toHaveLength(2);
+  const { client, requests } = setupWith({ provider: 'gemini' }, busy, busy, { body: good });
+  expect((await client(input)).text).toBe('An argument.');
+  expect(requests).toHaveLength(3);
 });
 
 test.each<[string, Step]>([
@@ -88,17 +88,27 @@ test.each<[string, Step]>([
   ['a network failure', new Error('offline')],
   ['an empty answer', { body: { ...good, choices: [{ message: { content: '' } }] } }],
   ['an answer that was cut off', { body: { ...good, choices: [{ message: { content: 'Half' }, finish_reason: 'length' }] } }],
-])('tries once more after %s', async (_name, failure) => {
+])('tries again after %s', async (_name, failure) => {
   const { client, requests } = setup(failure, { body: good });
   expect((await client(input)).text).toBe('An argument.');
   expect(requests).toHaveLength(2);
 });
 
-test('stops after the second failure', async () => {
+test('tries 4 times in all, waiting twice as long before each retry, then stops', async () => {
   const failure = { status: 429, body: { error: { message: 'slow down' } } };
-  const { client, requests } = setup(failure, failure, { body: good });
+  const waits: number[] = [];
+  const requests: string[] = [];
+  const steps: { status?: number; body: unknown }[] = [failure, failure, failure, failure, { body: good }];
+  const fakeFetch = (async (url: string) => {
+    requests.push(url);
+    const step = steps.shift()!;
+    return new Response(JSON.stringify(step.body), { status: step.status ?? 200 });
+  }) as typeof fetch;
+  const wait = async (ms: number) => void waits.push(ms);
+  const client = createModelClient({ apiKey: 'test-key', model: 'test/model', retryDelayMs: 20_000, wait, fetch: fakeFetch });
   await expect(client(input)).rejects.toThrow('OpenRouter error 429: slow down');
-  expect(requests).toHaveLength(2);
+  expect(requests).toHaveLength(4);
+  expect(waits).toEqual([20_000, 40_000, 80_000]);
 });
 
 test('does not retry a refused key', async () => {

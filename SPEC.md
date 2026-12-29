@@ -37,7 +37,7 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 
 ## 5. Known pitfalls
 - **A judge answers in prose.** Models often write "I lean towards justified" instead of the exact verdict word. The format check must accept only the 2 allowed words.
-- **A call times out or is rate-limited.** OpenRouter may answer with an error or take too long. Each call has a time limit, and errors are retried once before the run stops.
+- **A call times out or is rate-limited.** OpenRouter may answer with an error or take too long. Each call has a time limit. Errors that may pass (a busy or rate-limited model, a network failure, an empty or cut-off answer) are retried up to 3 times, after 20, 40 and 80 seconds, before the run stops. Turn 2 raised this from one retry, after Gemini answered 503 ("high demand") several times in a row.
 - **The free quota runs out.** Without bought credits, OpenRouter allows 20 requests per minute and 50 per day on free models, and failed requests count too. One run needs at least 7 requests, so tests never call the real model.
 - **The charge sheet is incomplete.** A missing Question or Allowed verdicts field must stop the run before any model is called.
 - **Facts from outside the record.** Models know the novels and fan theories. The only allowed evidence is the charge sheet and the HBO series up to Season 8, Episode 6. Every prompt repeats the evidence rules from the Case Asset Pack.

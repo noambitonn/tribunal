@@ -48,7 +48,11 @@ export interface ModelClientOptions {
   readonly model: string;
   readonly timeoutMs?: number;
   readonly temperature?: number;
+  /** How many times a call is sent in all, when it keeps failing for a reason that may pass. */
+  readonly attempts?: number;
+  /** The wait before the first retry. Each later retry waits twice as long. */
   readonly retryDelayMs?: number;
+  readonly wait?: (ms: number) => Promise<void>;
   readonly fetch?: typeof fetch;
 }
 
@@ -68,7 +72,8 @@ class ModelError extends Error {
 }
 
 export function createModelClient(options: ModelClientOptions): ModelClient {
-  const { provider = 'openrouter', apiKey, model, timeoutMs = 180_000, temperature, retryDelayMs = 20_000, fetch: send = fetch } = options;
+  const { provider = 'openrouter', apiKey, model, timeoutMs = 180_000, temperature, attempts = 4, retryDelayMs = 20_000, fetch: send = fetch } = options;
+  const { wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)) } = options;
   const { name, url, keyName, reportsCost } = PROVIDERS[provider];
   if (!apiKey) throw new Error(`${keyName} is not set.`);
 
@@ -128,12 +133,13 @@ export function createModelClient(options: ModelClientOptions): ModelClient {
   }
 
   return async (input) => {
-    try {
-      return await attempt(input);
-    } catch (error) {
-      if (!(error instanceof ModelError && error.retryable)) throw error;
-      await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
-      return attempt(input);
+    for (let tried = 1; ; tried++) {
+      try {
+        return await attempt(input);
+      } catch (error) {
+        if (!(error instanceof ModelError && error.retryable) || tried >= attempts) throw error;
+        await wait(retryDelayMs * 2 ** (tried - 1));
+      }
     }
   };
 }
