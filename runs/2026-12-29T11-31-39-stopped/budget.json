@@ -1,0 +1,20 @@
+{
+  "calls": [
+    {
+      "agent": "Judge B",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 4121,
+      "tokensOut": 396,
+      "costUsd": 0,
+      "seconds": 2.706117,
+      "temperature": 0
+    }
+  ],
+  "totals": {
+    "calls": 1,
+    "tokensIn": 4121,
+    "tokensOut": 396,
+    "costUsd": 0,
+    "seconds": 2.706117
+  }
+}

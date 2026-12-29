@@ -88,3 +88,18 @@ Eyal followed the repository from a fresh copy on Windows. His notes are in `doc
 - **Run:** `runs/2026-12-29T11-30-05`, complete. 3 calls, no format retry, about 3 seconds per call, where the free model took several minutes.
 - **Verdicts:** Judge A NOT JUSTIFIED, Judge B JUSTIFIED, Judge C NOT JUSTIFIED. These are the verdicts each judge gave most often with the free model.
 - **Next:** two more runs like this one, to see whether Gemini's judges stay the same, then a full trial with the advocates.
+
+## 29.12.2026: more Gemini runs, and a busy model
+
+- **Judges again, same arguments:** `runs/2026-12-29T11-31-12` finished with the same 3 verdicts as the first Gemini run. Two more attempts, `runs/2026-12-29T11-31-39-stopped` and `runs/2026-12-29T11-37-47-stopped`, stopped because Gemini answered 503 ("high demand") twice in a row. The judges that did answer there gave the same verdicts again.
+- **First full trial:** `runs/2026-12-29T11-32-09-stopped` and `runs/2026-12-29T11-38-48-stopped` stopped the same way. In the second, all 4 advocates had answered in the right format the first time.
+- **Changed:** a call that fails for a reason that may pass is now sent up to 4 times, after waits of 20, 40 and 80 seconds (`src/model-client.ts`).
+- **Full trial, complete:** `runs/2026-12-29T11-45-45`. 7 calls, no retry of any kind, 36 seconds in all, 0 USD. Verdicts: Judge A NOT JUSTIFIED, Judge B JUSTIFIED, Judge C NOT JUSTIFIED.
+
+| Judge | Gemini, judges only, 1 | Gemini, judges only, 2 | Gemini, full trial |
+|---|---|---|---|
+| A (Kant) | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED |
+| B (Mill) | JUSTIFIED | JUSTIFIED | JUSTIFIED |
+| C (Arendt) | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED |
+
+- **Result:** in every Gemini answer so far, each judge gave the same verdict, also in the full trial with new arguments. Every answer had the right format the first time. The weak point with Gemini is availability, not format or stability. These are few runs, on one day.

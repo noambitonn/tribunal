@@ -1,0 +1,38 @@
+{
+  "calls": [
+    {
+      "agent": "Tyrion Lannister",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1672,
+      "tokensOut": 748,
+      "costUsd": 0,
+      "seconds": 4.407491,
+      "temperature": 0
+    },
+    {
+      "agent": "Jon Snow",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1654,
+      "tokensOut": 476,
+      "costUsd": 0,
+      "seconds": 2.483505,
+      "temperature": 0
+    },
+    {
+      "agent": "Grey Worm",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1603,
+      "tokensOut": 579,
+      "costUsd": 0,
+      "seconds": 4.481397,
+      "temperature": 0
+    }
+  ],
+  "totals": {
+    "calls": 3,
+    "tokensIn": 4929,
+    "tokensOut": 1803,
+    "costUsd": 0,
+    "seconds": 11.372393
+  }
+}

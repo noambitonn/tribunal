@@ -1,0 +1,47 @@
+{
+  "calls": [
+    {
+      "agent": "Tyrion Lannister",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1672,
+      "tokensOut": 615,
+      "costUsd": 0,
+      "seconds": 3.988563,
+      "temperature": 0
+    },
+    {
+      "agent": "Jon Snow",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1654,
+      "tokensOut": 511,
+      "costUsd": 0,
+      "seconds": 10.044635,
+      "temperature": 0
+    },
+    {
+      "agent": "Daenerys Targaryen",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1652,
+      "tokensOut": 681,
+      "costUsd": 0,
+      "seconds": 11.399331,
+      "temperature": 0
+    },
+    {
+      "agent": "Grey Worm",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1603,
+      "tokensOut": 679,
+      "costUsd": 0,
+      "seconds": 3.572588,
+      "temperature": 0
+    }
+  ],
+  "totals": {
+    "calls": 4,
+    "tokensIn": 6581,
+    "tokensOut": 2486,
+    "costUsd": 0,
+    "seconds": 29.005117
+  }
+}
