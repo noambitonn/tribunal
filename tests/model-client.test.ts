@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createOpenRouterClient } from '../src/model-client.ts';
+import { createModelClient, type Provider } from '../src/model-client.ts';
 
 const input = { system: 'You are Jon Snow.', user: 'The charge sheet.' };
 const good = {
@@ -14,7 +14,7 @@ function setup(...steps: Step[]) {
   return setupWith({}, ...steps);
 }
 
-function setupWith(options: { temperature?: number }, ...steps: Step[]) {
+function setupWith(options: { temperature?: number; provider?: Provider }, ...steps: Step[]) {
   const requests: { url: string; init: RequestInit }[] = [];
   const fakeFetch = (async (url: string, init: RequestInit) => {
     requests.push({ url, init });
@@ -24,7 +24,7 @@ function setupWith(options: { temperature?: number }, ...steps: Step[]) {
     const text = typeof step.body === 'string' ? step.body : JSON.stringify(step.body);
     return new Response(text, { status: step.status ?? 200 });
   }) as typeof fetch;
-  const client = createOpenRouterClient({ apiKey: 'test-key', model: 'test/model', retryDelayMs: 0, fetch: fakeFetch, ...options });
+  const client = createModelClient({ apiKey: 'test-key', model: 'test/model', retryDelayMs: 0, fetch: fakeFetch, ...options });
   return { client, requests };
 }
 
@@ -59,7 +59,26 @@ test('sends the temperature that is set, also 0, and reports it with the answer'
 });
 
 test('stops before any request when there is no key', () => {
-  expect(() => createOpenRouterClient({ apiKey: '', model: 'test/model' })).toThrow('OPENROUTER_API_KEY is not set.');
+  expect(() => createModelClient({ apiKey: '', model: 'test/model' })).toThrow('OPENROUTER_API_KEY is not set.');
+  expect(() => createModelClient({ provider: 'gemini', apiKey: undefined, model: 'gemini-x' })).toThrow('GEMINI_API_KEY is not set.');
+});
+
+test('Gemini gets the same request at its own address, and its free calls are recorded at 0 USD', async () => {
+  const { client, requests } = setupWith(
+    { provider: 'gemini', temperature: 0 },
+    { body: { model: 'gemini-x', choices: [{ message: { content: 'An argument.' } }], usage: { prompt_tokens: 7, completion_tokens: 3 } } },
+  );
+  const reply = await client(input);
+  expect(requests[0]!.url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+  expect(JSON.parse(requests[0]!.init.body as string)).toMatchObject({ model: 'test/model', temperature: 0 });
+  expect(reply).toMatchObject({ text: 'An argument.', tokensIn: 7, tokensOut: 3, costUsd: 0 });
+});
+
+test('reads a Gemini error, which comes as a list, and retries it when it is busy', async () => {
+  const busy = { status: 503, body: [{ error: { code: 503, message: 'high demand' } }] };
+  const { client, requests } = setupWith({ provider: 'gemini' }, busy, busy);
+  await expect(client(input)).rejects.toThrow('Gemini error 503: high demand');
+  expect(requests).toHaveLength(2);
 });
 
 test.each<[string, Step]>([

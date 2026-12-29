@@ -14,7 +14,36 @@ export interface ModelReply {
 /** Sends one input to a model. The run receives it as a parameter, so tests can pass a fake. */
 export type ModelClient = (input: AgentInput) => Promise<ModelReply>;
 
-export interface OpenRouterOptions {
+/** Where the calls go. Both accept the same chat completions request. */
+export type Provider = 'openrouter' | 'gemini';
+
+const PROVIDERS: Record<Provider, { name: string; url: string; keyName: string; reportsCost: boolean }> = {
+  openrouter: {
+    name: 'OpenRouter',
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    keyName: 'OPENROUTER_API_KEY',
+    reportsCost: true,
+  },
+  // Google's OpenAI-compatible endpoint. It reports no cost; a free key is not billed, so the cost is recorded as 0.
+  gemini: {
+    name: 'Gemini',
+    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    keyName: 'GEMINI_API_KEY',
+    reportsCost: false,
+  },
+};
+
+export function isProvider(value: string): value is Provider {
+  return Object.hasOwn(PROVIDERS, value);
+}
+
+/** The environment variable that holds the key of a provider. */
+export function keyName(provider: Provider): string {
+  return PROVIDERS[provider].keyName;
+}
+
+export interface ModelClientOptions {
+  readonly provider?: Provider;
   readonly apiKey: string | undefined;
   readonly model: string;
   readonly timeoutMs?: number;
@@ -23,14 +52,12 @@ export interface OpenRouterOptions {
   readonly fetch?: typeof fetch;
 }
 
-interface OpenRouterBody {
+interface ChatBody {
   model?: string;
   choices?: { message?: { content?: string | null }; finish_reason?: string | null }[];
   usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
   error?: { code?: number | string; message?: string };
 }
-
-const URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 class ModelError extends Error {
   readonly retryable: boolean;
@@ -40,16 +67,17 @@ class ModelError extends Error {
   }
 }
 
-export function createOpenRouterClient(options: OpenRouterOptions): ModelClient {
-  const { apiKey, model, timeoutMs = 180_000, temperature, retryDelayMs = 20_000, fetch: send = fetch } = options;
-  if (!apiKey) throw new Error('OPENROUTER_API_KEY is not set.');
+export function createModelClient(options: ModelClientOptions): ModelClient {
+  const { provider = 'openrouter', apiKey, model, timeoutMs = 180_000, temperature, retryDelayMs = 20_000, fetch: send = fetch } = options;
+  const { name, url, keyName, reportsCost } = PROVIDERS[provider];
+  if (!apiKey) throw new Error(`${keyName} is not set.`);
 
   async function attempt(input: AgentInput): Promise<ModelReply> {
     const start = performance.now();
     let status: number;
     let raw: string;
     try {
-      const response = await send(URL, {
+      const response = await send(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -65,7 +93,7 @@ export function createOpenRouterClient(options: OpenRouterOptions): ModelClient 
       status = response.status;
       raw = await response.text();
     } catch (error) {
-      throw new ModelError(`OpenRouter could not be reached: ${(error as Error).message}`, true);
+      throw new ModelError(`${name} could not be reached: ${(error as Error).message}`, true);
     }
 
     const body = parseBody(raw);
@@ -73,7 +101,7 @@ export function createOpenRouterClient(options: OpenRouterOptions): ModelClient 
     if (status !== 200 || !body || body.error) {
       const code = status !== 200 ? status : Number(body?.error?.code ?? 502);
       throw new ModelError(
-        `OpenRouter error ${code}: ${body?.error?.message ?? 'unreadable response'}`,
+        `${name} error ${code}: ${body?.error?.message ?? 'unreadable response'}`,
         code === 408 || code === 429 || code >= 500,
       );
     }
@@ -83,9 +111,10 @@ export function createOpenRouterClient(options: OpenRouterOptions): ModelClient 
     if (!text) throw new ModelError('The model returned an empty answer.', true);
     if (choice?.finish_reason === 'length') throw new ModelError('The answer was cut off.', true);
 
-    const { prompt_tokens, completion_tokens, cost } = body.usage ?? {};
+    const { prompt_tokens, completion_tokens } = body.usage ?? {};
+    const cost = reportsCost ? body.usage?.cost : 0;
     if (prompt_tokens === undefined || completion_tokens === undefined || cost === undefined) {
-      throw new ModelError('OpenRouter did not report the usage of the call.', false);
+      throw new ModelError(`${name} did not report the usage of the call.`, false);
     }
     return {
       text,
@@ -109,9 +138,11 @@ export function createOpenRouterClient(options: OpenRouterOptions): ModelClient 
   };
 }
 
-function parseBody(raw: string): OpenRouterBody | undefined {
+function parseBody(raw: string): ChatBody | undefined {
   try {
-    return JSON.parse(raw) as OpenRouterBody;
+    const parsed = JSON.parse(raw) as ChatBody | ChatBody[];
+    // Gemini sends its errors as a list with one item.
+    return Array.isArray(parsed) ? parsed[0] : parsed;
   } catch {
     return undefined;
   }

@@ -2,12 +2,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseChargeSheet } from './charge-sheet.ts';
 import type { SpeakingOrder } from './messages.ts';
-import { createOpenRouterClient } from './model-client.ts';
+import { createModelClient, isProvider, keyName } from './model-client.ts';
 import { budgetJson, promptsLogJson, protocolMarkdown } from './run-files.ts';
 import { savedArguments } from './saved-run.ts';
 import { runTribunal, TribunalStopped } from './tribunal.ts';
 
 interface Config {
+  readonly provider?: string;
   readonly model: string;
   readonly costLimitUsd: number;
   readonly timeoutSeconds: number;
@@ -38,8 +39,11 @@ try {
   const sheet = parseChargeSheet(readFileSync(casePath, 'utf8'));
   const config = JSON.parse(readFileSync('tribunal.config.json', 'utf8')) as Config;
   const prompt = (file: string) => readFileSync(join('prompts', file), 'utf8');
-  const client = createOpenRouterClient({
-    apiKey: process.env.OPENROUTER_API_KEY,
+  const provider = config.provider ?? 'openrouter';
+  if (!isProvider(provider)) throw new Error(`Unknown provider "${provider}" in tribunal.config.json. Use openrouter or gemini.`);
+  const client = createModelClient({
+    provider,
+    apiKey: process.env[keyName(provider)],
     model: config.model,
     timeoutMs: config.timeoutSeconds * 1000,
     temperature: config.temperature,
