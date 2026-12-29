@@ -47,3 +47,17 @@ Eyal followed the repository from a fresh copy on Windows. His notes are in `doc
 - **Open:**
   - Judge B's reversed verdict comes from a rejected answer.
   - Judge C is not stable. More runs, or another model, would show whether that is the model or the profile.
+
+## 29.12.2026: judges before the temperature setting
+
+- **What:** the judges read the arguments of `runs/2026-12-22T10-44-43` three more times, in normal order, with no temperature sent, so the model used its default. This is the "before" measurement planned in `SPEC.md` for turn 2.
+- **Runs:** `runs/2026-12-29T10-56-17`, `runs/2026-12-29T10-58-48` and `runs/2026-12-29T11-01-49`. All 3 finished. Judge C needed one format retry in the first. 10 calls in all, 0 USD.
+
+| Judge | 22.12 | 24.12 | 29.12, 1 | 29.12, 2 | 29.12, 3 |
+|---|---|---|---|---|---|
+| A (Kant) | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED |
+| B (Mill) | JUSTIFIED | JUSTIFIED | JUSTIFIED | NOT JUSTIFIED | JUSTIFIED |
+| C (Arendt) | JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED | JUSTIFIED | NOT JUSTIFIED |
+
+- **Result:** with the same input and order, Judge A gave the same verdict in all 5 runs. Judge C changed its verdict 2 times out of 5, and Judge B once.
+- **Next:** the same 3 runs with temperature 0.
