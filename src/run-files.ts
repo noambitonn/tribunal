@@ -4,10 +4,11 @@ import type { Call, TribunalResult } from './tribunal.ts';
 export function protocolMarkdown(result: TribunalResult): string {
   const { sheet } = result;
   const model = [...new Set(result.calls.map((call) => call.reply.model))].join(', ');
+  const temperature = [...new Set(result.calls.map((call) => call.reply.temperature ?? 'default'))].join(', ');
   return [
     `# Protocol of case ${sheet.caseId}`,
     `**Question:** ${sheet.question}`,
-    `**Model:** ${model}. **Speaking order:** ${result.order}.`,
+    `**Model:** ${model}. **Temperature:** ${temperature}. **Speaking order:** ${result.order}.`,
     ...(result.argumentsFrom ? [`**Arguments:** reused from \`${result.argumentsFrom}\`. Only the judges were asked in this run.`] : []),
     '## Arguments',
     ...result.arguments.map(({ advocate, text }) => `### ${advocate.name} (${advocate.side})\n\n${shiftHeadings(text)}`),
@@ -24,6 +25,7 @@ export function budgetJson(result: { readonly calls: readonly Call[] }): string 
     tokensOut: reply.tokensOut,
     costUsd: reply.costUsd,
     seconds: round(reply.seconds),
+    ...(reply.temperature === undefined ? {} : { temperature: reply.temperature }),
   }));
   const sum = (pick: (call: (typeof calls)[number]) => number) => round(calls.reduce((total, call) => total + pick(call), 0));
   const totals = {

@@ -7,6 +7,8 @@ export interface ModelReply {
   readonly tokensOut: number;
   readonly costUsd: number;
   readonly seconds: number;
+  /** The temperature sent with the call, or undefined when the model's own default was used. */
+  readonly temperature?: number;
 }
 
 /** Sends one input to a model. The run receives it as a parameter, so tests can pass a fake. */
@@ -16,6 +18,7 @@ export interface OpenRouterOptions {
   readonly apiKey: string | undefined;
   readonly model: string;
   readonly timeoutMs?: number;
+  readonly temperature?: number;
   readonly retryDelayMs?: number;
   readonly fetch?: typeof fetch;
 }
@@ -38,7 +41,7 @@ class ModelError extends Error {
 }
 
 export function createOpenRouterClient(options: OpenRouterOptions): ModelClient {
-  const { apiKey, model, timeoutMs = 180_000, retryDelayMs = 20_000, fetch: send = fetch } = options;
+  const { apiKey, model, timeoutMs = 180_000, temperature, retryDelayMs = 20_000, fetch: send = fetch } = options;
   if (!apiKey) throw new Error('OPENROUTER_API_KEY is not set.');
 
   async function attempt(input: AgentInput): Promise<ModelReply> {
@@ -55,6 +58,7 @@ export function createOpenRouterClient(options: OpenRouterOptions): ModelClient 
             { role: 'system', content: input.system },
             { role: 'user', content: input.user },
           ],
+          ...(temperature === undefined ? {} : { temperature }),
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -90,6 +94,7 @@ export function createOpenRouterClient(options: OpenRouterOptions): ModelClient 
       tokensOut: completion_tokens,
       costUsd: cost,
       seconds: (performance.now() - start) / 1000,
+      ...(temperature === undefined ? {} : { temperature }),
     };
   }
 

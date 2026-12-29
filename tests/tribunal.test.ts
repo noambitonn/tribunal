@@ -92,6 +92,7 @@ test('the protocol keeps the 3 verdicts apart and never counts them', async () =
   const protocol = protocolMarkdown(result);
   expect(protocol).toContain(`**Question:** ${sheet.question}`);
   expect(protocol).toContain('TRB-JS-001');
+  expect(protocol).toContain('**Model:** fake/model. **Temperature:** default.');
   const order = ['## Arguments', '### Jon Snow (Defense)', '### Grey Worm (Prosecution)', '## Verdicts', '### Judge A', '### Judge B', '### Judge C'];
   const positions = order.map((heading) => protocol.indexOf(heading));
   expect(positions.every((position) => position >= 0)).toBe(true);

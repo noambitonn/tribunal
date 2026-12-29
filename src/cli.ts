@@ -11,6 +11,7 @@ interface Config {
   readonly model: string;
   readonly costLimitUsd: number;
   readonly timeoutSeconds: number;
+  readonly temperature?: number;
 }
 
 const USAGE = [
@@ -41,6 +42,7 @@ try {
     apiKey: process.env.OPENROUTER_API_KEY,
     model: config.model,
     timeoutMs: config.timeoutSeconds * 1000,
+    temperature: config.temperature,
   });
 
   const saved = argumentsFrom
@@ -48,7 +50,7 @@ try {
     : undefined;
 
   const who = saved ? `3 judges on the arguments of ${argumentsFrom}` : '4 advocates, then 3 judges';
-  console.log(`Case ${sheet.caseId}: asking ${who}, in ${order} order, with ${config.model}.`);
+  console.log(`Case ${sheet.caseId}: asking ${who}, in ${order} order, with ${config.model}, temperature ${config.temperature ?? 'default'}.`);
   console.log('This usually takes several minutes. Nothing is printed until it ends.');
   const result = await runTribunal({
     sheet,

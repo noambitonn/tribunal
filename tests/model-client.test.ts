@@ -11,6 +11,10 @@ const good = {
 type Step = { status?: number; body: unknown } | Error;
 
 function setup(...steps: Step[]) {
+  return setupWith({}, ...steps);
+}
+
+function setupWith(options: { temperature?: number }, ...steps: Step[]) {
   const requests: { url: string; init: RequestInit }[] = [];
   const fakeFetch = (async (url: string, init: RequestInit) => {
     requests.push({ url, init });
@@ -20,7 +24,7 @@ function setup(...steps: Step[]) {
     const text = typeof step.body === 'string' ? step.body : JSON.stringify(step.body);
     return new Response(text, { status: step.status ?? 200 });
   }) as typeof fetch;
-  const client = createOpenRouterClient({ apiKey: 'test-key', model: 'test/model', retryDelayMs: 0, fetch: fakeFetch });
+  const client = createOpenRouterClient({ apiKey: 'test-key', model: 'test/model', retryDelayMs: 0, fetch: fakeFetch, ...options });
   return { client, requests };
 }
 
@@ -38,6 +42,20 @@ test('sends the input to the chosen model and returns the answer with its usage'
       { role: 'user', content: input.user },
     ],
   });
+});
+
+test('sends no temperature unless one is set', async () => {
+  const { client, requests } = setup({ body: good });
+  const reply = await client(input);
+  expect(JSON.parse(requests[0]!.init.body as string)).not.toHaveProperty('temperature');
+  expect(reply.temperature).toBeUndefined();
+});
+
+test('sends the temperature that is set, also 0, and reports it with the answer', async () => {
+  const { client, requests } = setupWith({ temperature: 0 }, { body: good });
+  const reply = await client(input);
+  expect(JSON.parse(requests[0]!.init.body as string)).toMatchObject({ model: 'test/model', temperature: 0 });
+  expect(reply.temperature).toBe(0);
 });
 
 test('stops before any request when there is no key', () => {
