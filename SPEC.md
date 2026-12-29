@@ -1,6 +1,6 @@
-# Tribunal — Specification, turn 1
+# Tribunal — Specification
 
-> Status: v0.1 (spiral turn 1). Derived from `FRAMING.md` and the course Case Asset Pack (case TRB-JS-001). Each later turn updates this file; the git history shows how it changed.
+> Status: v0.2 (spiral turn 2). Sections 1 to 5 describe turn 1; turn 2 is described at the end. Derived from `FRAMING.md` and the course Case Asset Pack (case TRB-JS-001). Each later turn updates this file; the git history shows how it changed.
 
 ## 1. Goal and reason
 Build a command-line tool that puts case TRB-JS-001 (was Jon Snow justified in killing Daenerys Targaryen?) before 4 advocate agents and 3 judge agents, and writes a protocol with 3 separate verdicts and a budget of the run.
@@ -54,3 +54,30 @@ A single command, `npm run tribunal -- cases/TRB-JS-001.md`, produces a new fold
 
 ## Open questions
 - None for turn 1. The course page says that everything outside the case and the protocol is the student's own design, so a command-line tool is enough.
+
+## Turn 2: steadier judges and a second model
+
+### Why
+Turn 1 gave one complete trial, and showed two weak points (`docs/verification-log.md`):
+- Judge C changed its verdict between two runs with exactly the same input and order (24.12).
+- Only 1 of 4 full trials reached the end (22.12 and 23.12). The others stopped on the format check, because an agent's answer missed or added a heading, or had one reason too few.
+
+### What changes
+1. **Temperature.** Every call sends a temperature, set in `tribunal.config.json`. It starts at 0, so that the model picks its most likely answer instead of a varied one.
+2. **A second model.** Gemini is called through Google's own API, with a free key that stays in `.env` like the OpenRouter key. `tribunal.config.json` says which provider and model a run uses, and the protocol already names the model. The free model from turn 1 stays available, so the two can be compared on the same case.
+
+### How we will know it worked
+- **Judge C, before and after.** The judges read the same saved arguments 3 times without a temperature and 3 times at 0. The verification log records each judge's verdict in a table. The aim is that Judge C gives the same verdict in all 3 runs at 0. If it does not, the log says so, and that is a finding too.
+- **Format.** Every attempt at a full trial is counted in the log, finished or stopped, with the reason. The aim is that most trials finish, first with the free model at 0, then with Gemini.
+- **Gemini.** At least one complete trial with Gemini, kept in `runs/` and recorded in the log next to the free model's runs.
+- `npm test` and `npm run typecheck` still pass, with new tests for the temperature in the request and for the Gemini client.
+
+### Pitfalls
+- A judge is never forced to keep its verdict. A steadier verdict must come from the setting, not from telling the judge what it said before.
+- A temperature of 0 makes answers steadier, but not always identical. Three runs show a trend, not a proof.
+- The free tiers limit requests per day. A judges-only run needs at least 3 requests and a full trial at least 7, so the measurements are spread over two days.
+- The new key is a secret like the first one: only in `.env`, never in a commit or a message.
+
+### Not in this part
+- A check for facts that are not in the charge sheet or the series, such as Judge A's line about Grey Worm. It is its own step, after the two models are compared.
+- A web page (turn 3).
