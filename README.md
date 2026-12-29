@@ -11,7 +11,7 @@ A two-person project by Noam ([@noambitonn](https://github.com/noambitonn)) and 
 ## Requirements
 
 - **Node.js 22.18 or later.** Older versions fail with misleading errors, such as `.env: not found` (20.x) or `Unknown file extension ".ts"` (22.12). Check with `node -v`.
-- **A free OpenRouter API key.** See [Your API key](#your-api-key).
+- **A free Gemini API key** from Google, for the model the project uses now. A free OpenRouter key is needed only for the free model of turn 1. See [Your API key](#your-api-key).
 - Git is optional. You can also download the repository as a ZIP file from GitHub (Code, then Download ZIP).
 
 ## Setup
@@ -25,19 +25,21 @@ npm test
 
 ## Your API key
 
-1. Open a free account at [openrouter.ai](https://openrouter.ai). You do not need to add credits or a card.
-2. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys).
-3. Copy `.env.example` to `.env` in the main folder of the project, and put your key after the `=`, with no space:
+1. Open [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and sign in with a Google account.
+2. Choose **Create API key**. The default project is fine. No card is needed.
+3. Copy `.env.example` to `.env` in the main folder of the project, and put the key after the `=`, with no space and no quotes:
 
    ```
-   OPENROUTER_API_KEY=sk-or-...
+   GEMINI_API_KEY=your-key
    ```
 
-`.env` is ignored by git, so the key is never committed. Instead of a file, you can also set the variable in the terminal for one session:
+For the free model of turn 1, also open a free account at [openrouter.ai](https://openrouter.ai), create a key at [openrouter.ai/keys](https://openrouter.ai/keys), and put it after `OPENROUTER_API_KEY=` in the same file.
 
-- macOS and Linux: `export OPENROUTER_API_KEY=sk-or-...`
-- Windows Command Prompt: `set OPENROUTER_API_KEY=sk-or-...`
-- Windows PowerShell: `$env:OPENROUTER_API_KEY="sk-or-..."`
+`.env` is ignored by git, so the keys are never committed. Instead of a file, you can also set a key in the terminal for one session:
+
+- macOS and Linux: `export GEMINI_API_KEY=your-key`
+- Windows Command Prompt: `set GEMINI_API_KEY=your-key`
+- Windows PowerShell: `$env:GEMINI_API_KEY="your-key"`
 
 ## Run a trial
 
@@ -45,11 +47,14 @@ npm test
 npm run tribunal -- cases/TRB-JS-001.md
 ```
 
-The program prints two lines and then nothing until it ends. **This is expected.** The 4 advocates answer at the same time, and then the 3 judges answer at the same time. A free model is slow, and the runs so far took 8 to 12 minutes. Each call has a time limit of 5 minutes, set in `tribunal.config.json`.
+The program prints two lines and then nothing until it ends. **This is expected.** The 4 advocates answer at the same time, and then the 3 judges answer at the same time. With Gemini a run took under a minute. The free OpenRouter model took 8 to 12 minutes. Each call has a time limit of 5 minutes, set in `tribunal.config.json`.
 
 ### Daily limit
 
-Without bought credits, OpenRouter allows 50 requests a day on free models. Failed requests count too. One run needs at least 7 requests: 4 advocates and 3 judges. An answer in the wrong format is asked again once, and a failed call is retried once, so one run can use up to 28. That leaves room for 1 to 7 runs a day.
+One run needs at least 7 requests: 4 advocates and 3 judges. An answer in the wrong format is asked again once. A call that fails because the model is busy or cannot be reached is tried up to 4 times, waiting 20, 40 and then 80 seconds, so a bad day can take many more requests.
+
+- **Gemini:** the free requests per day depend on the model. AI Studio shows your limits. When the model is busy, Google answers 503 ("high demand"). This passes, so wait a few minutes and run again.
+- **OpenRouter:** without bought credits, 50 requests a day on free models, and failed requests count too.
 
 ## What you get
 
@@ -92,17 +97,21 @@ git add -f runs/<folder>
 
 ## Change the model
 
-The model, the cost limit per run and the time limit per call are in `tribunal.config.json`:
+The provider, the model, the cost limit per run, the time limit per call and the temperature are in `tribunal.config.json`:
 
 ```json
 {
-  "model": "nvidia/nemotron-3.5-lightning:free",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
   "costLimitUsd": 0,
-  "timeoutSeconds": 300
+  "timeoutSeconds": 300,
+  "temperature": 0
 }
 ```
 
-Any model name from [openrouter.ai/models](https://openrouter.ai/models) works. The current free model replaced `google/gemma-4-31b-it:free`, which kept answering that it was rate-limited. With a limit of `0`, a run stops before the next call once any call has cost money.
+- `provider` is `gemini` or `openrouter`. With `openrouter`, any model name from [openrouter.ai/models](https://openrouter.ai/models) works, such as the free model of turn 1, `nvidia/nemotron-3.5-lightning:free`.
+- `temperature` 0 asks the model for its most likely answer every time. Leave it out to use the model's default.
+- With a limit of `0`, a run stops before the next call once any call has cost money. Gemini reports no cost, and a free key is not billed, so its calls are recorded at 0 USD.
 
 ## Project files
 
