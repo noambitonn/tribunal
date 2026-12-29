@@ -1,0 +1,38 @@
+{
+  "calls": [
+    {
+      "agent": "Judge A",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 4102,
+      "tokensOut": 387,
+      "costUsd": 0,
+      "seconds": 2.690042,
+      "temperature": 0
+    },
+    {
+      "agent": "Judge B",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 4121,
+      "tokensOut": 469,
+      "costUsd": 0,
+      "seconds": 2.946761,
+      "temperature": 0
+    },
+    {
+      "agent": "Judge C",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 4121,
+      "tokensOut": 428,
+      "costUsd": 0,
+      "seconds": 3.03969,
+      "temperature": 0
+    }
+  ],
+  "totals": {
+    "calls": 3,
+    "tokensIn": 12344,
+    "tokensOut": 1284,
+    "costUsd": 0,
+    "seconds": 8.676493
+  }
+}

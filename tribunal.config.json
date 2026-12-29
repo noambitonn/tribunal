@@ -1,5 +1,6 @@
 {
-  "model": "nvidia/nemotron-3.5-lightning:free",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
   "costLimitUsd": 0,
   "timeoutSeconds": 300,
   "temperature": 0

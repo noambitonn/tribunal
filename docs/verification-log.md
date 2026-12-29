@@ -80,3 +80,11 @@ Eyal followed the repository from a fresh copy on Windows. His notes are in `doc
   - Judge B gave two different verdicts inside one run, with the same input. Both answers were rejected for format, so they do not count as verdicts, but they show that the model still varies at temperature 0.
   - With 3 runs on each side, this does not show that temperature 0 helps. A free provider may also not follow the setting exactly.
 - **Next:** the same measurement with Gemini, to see whether the instability comes from the model or from the profiles.
+
+## 29.12.2026: first run with Gemini
+
+- **Changed first:** Gemini can be chosen in `tribunal.config.json` (`"provider": "gemini"`), with its own free key in `GEMINI_API_KEY`. One short test call per model: `gemini-3.5-flash-lite` answered, `gemini-3.5-flash` answered 503 ("high demand") twice, and `gemini-2.5-flash` is no longer offered to new users.
+- **What:** the judges read the same saved arguments, in normal order, with `gemini-3.5-flash-lite` at temperature 0.
+- **Run:** `runs/2026-12-29T11-30-05`, complete. 3 calls, no format retry, about 3 seconds per call, where the free model took several minutes.
+- **Verdicts:** Judge A NOT JUSTIFIED, Judge B JUSTIFIED, Judge C NOT JUSTIFIED. These are the verdicts each judge gave most often with the free model.
+- **Next:** two more runs like this one, to see whether Gemini's judges stay the same, then a full trial with the advocates.
