@@ -103,3 +103,23 @@ We set the project up from a fresh copy on a second computer, on Windows. The no
 | C (Arendt) | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED |
 
 - **Result:** in every Gemini answer so far, each judge gave the same verdict, also in the full trial with new arguments. Every answer had the right format the first time. The weak point with Gemini is availability, not format or stability. These are few runs, on one day.
+
+## 30.12.2026: three more full trials with Gemini
+
+- **What:** three full trials in a row, each with new arguments from the 4 advocates, in normal order, with `gemini-3.5-flash-lite` at temperature 0. The code, the prompts and the settings are the ones on main (`4eecef2`), and nothing changed between the runs. This is the second day of measurements planned in `SPEC.md` for turn 2.
+- **Runs:** `runs/2026-12-30T08-22-47`, `runs/2026-12-30T08-23-57` and `runs/2026-12-30T08-25-20`. We tried 3 times and all 3 finished. Each has 7 answers, all in the right format the first time, at 0 USD.
+
+| Judge | 29.12, full trial | 30.12, 1 | 30.12, 2 | 30.12, 3 |
+|---|---|---|---|---|
+| A (Kant) | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED |
+| B (Mill) | JUSTIFIED | JUSTIFIED | JUSTIFIED | JUSTIFIED |
+| C (Arendt) | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED | NOT JUSTIFIED |
+
+- **Read against the success criteria in `SPEC.md`:** each protocol has the case ID, the question, 4 arguments and 3 separate verdicts, and no section that combines or counts them. In `prompts.log.json`, no judge's input contains another judge's answer.
+- **Time:** the first trial took about 30 seconds, the second about 70 and the third about 80. In the last two, the slowest advocate and the slowest judge together account for less than 30 seconds, so the rest was probably waiting before calls that were sent again. The program does not record such retries, so we cannot confirm it.
+- **Problems we found in the text:**
+  - In the third trial, Judge B says that "hundreds of thousands" were killed. The charge sheet says only "huge numbers" (fact 2).
+  - In the second trial, Jon Snow says that Daenerys refused Tyrion's plea for mercy. In the charge sheet, the plea is Jon's (fact 5).
+  - In the second trial, Grey Worm cites fact 7 for the meeting in the throne room, which is in fact 6.
+  - The format check cannot catch these. A check of facts is still open.
+- **Result:** in all 4 complete full trials with Gemini, over two days, each judge gave the same verdict every time, also when the arguments were new. This is a trend in few runs with one model, not a proof.
