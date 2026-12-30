@@ -57,7 +57,7 @@ Outside the README: add `"engines": { "node": ">=22.18" }` to `package.json`, an
 - Model: `nvidia/nemotron-3.5-lightning:free`, normal speaking order.
 - Result: **stopped**. Judge B answered in the wrong format twice, so there is no `protocol.md`.
 - Time: about 12 minutes, 9 answers, 0 USD.
-- Run folder: `runs/2026-12-23T16-30-36-stopped`. It is on Eyal's computer and not in the repository yet (see guess 10).
+- Run folder: `runs/2026-12-23T16-30-36-stopped`. We added it to the repository on 30.12.
 
 ### Why it stopped
 

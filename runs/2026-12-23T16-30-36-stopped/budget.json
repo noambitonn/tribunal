@@ -1,0 +1,83 @@
+{
+  "calls": [
+    {
+      "agent": "Jon Snow",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 1669,
+      "tokensOut": 3576,
+      "costUsd": 0,
+      "seconds": 84.324893
+    },
+    {
+      "agent": "Daenerys Targaryen",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 1669,
+      "tokensOut": 5851,
+      "costUsd": 0,
+      "seconds": 142.99001
+    },
+    {
+      "agent": "Tyrion Lannister",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 1689,
+      "tokensOut": 5866,
+      "costUsd": 0,
+      "seconds": 165.572095
+    },
+    {
+      "agent": "Grey Worm",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 1617,
+      "tokensOut": 12280,
+      "costUsd": 0,
+      "seconds": 239.862005
+    },
+    {
+      "agent": "Grey Worm",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 1652,
+      "tokensOut": 7544,
+      "costUsd": 0,
+      "seconds": 124.390088
+    },
+    {
+      "agent": "Judge A",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 3914,
+      "tokensOut": 6413,
+      "costUsd": 0,
+      "seconds": 120.035241
+    },
+    {
+      "agent": "Judge C",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 3929,
+      "tokensOut": 9094,
+      "costUsd": 0,
+      "seconds": 175.088284
+    },
+    {
+      "agent": "Judge B",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 3932,
+      "tokensOut": 10551,
+      "costUsd": 0,
+      "seconds": 210.101488
+    },
+    {
+      "agent": "Judge B",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "tokensIn": 3977,
+      "tokensOut": 7901,
+      "costUsd": 0,
+      "seconds": 146.902563
+    }
+  ],
+  "totals": {
+    "calls": 9,
+    "tokensIn": 24048,
+    "tokensOut": 69076,
+    "costUsd": 0,
+    "seconds": 1409.266667
+  }
+}
