@@ -1,0 +1,74 @@
+{
+  "calls": [
+    {
+      "agent": "Tyrion Lannister",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1672,
+      "tokensOut": 544,
+      "costUsd": 0,
+      "seconds": 13.810676,
+      "temperature": 0
+    },
+    {
+      "agent": "Daenerys Targaryen",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1652,
+      "tokensOut": 477,
+      "costUsd": 0,
+      "seconds": 14.422159,
+      "temperature": 0
+    },
+    {
+      "agent": "Grey Worm",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1603,
+      "tokensOut": 627,
+      "costUsd": 0,
+      "seconds": 15.277288,
+      "temperature": 0
+    },
+    {
+      "agent": "Jon Snow",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1654,
+      "tokensOut": 456,
+      "costUsd": 0,
+      "seconds": 12.776187,
+      "temperature": 0
+    },
+    {
+      "agent": "Judge A",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 3893,
+      "tokensOut": 509,
+      "costUsd": 0,
+      "seconds": 6.617654,
+      "temperature": 0
+    },
+    {
+      "agent": "Judge B",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 3912,
+      "tokensOut": 403,
+      "costUsd": 0,
+      "seconds": 2.929385,
+      "temperature": 0
+    },
+    {
+      "agent": "Judge C",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 3912,
+      "tokensOut": 696,
+      "costUsd": 0,
+      "seconds": 12.184751,
+      "temperature": 0
+    }
+  ],
+  "totals": {
+    "calls": 7,
+    "tokensIn": 18298,
+    "tokensOut": 3712,
+    "costUsd": 0,
+    "seconds": 78.0181
+  }
+}
