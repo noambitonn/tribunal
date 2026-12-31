@@ -163,3 +163,10 @@ A summary of the runs above. No new runs. All numbers count only the runs in thi
 - **Runs:** `runs/2026-12-31T10-46-22-facts`, `runs/2026-12-31T10-46-26-facts`, `runs/2026-12-31T10-47-32-facts` and `runs/2026-12-31T10-47-39-facts`, on the same 4 trials. 28 calls, 0 USD.
 - **Result:** it found none of the 4 known mistakes, not even "hundreds of thousands". The only notes were Tyrion's own past, twice, which comes from his profile. The stricter prompt made the model note less, not check more closely.
 - **Kept:** the first prompt, which found 1 of 4. With `gemini-3.5-flash-lite`, a better prompt alone does not make the fact check reliable.
+
+## 31.12.2026: fact check with Gemini Flash
+
+- **Changed first:** `tribunal.config.json` can name a separate model for the fact check (`factCheckModel`, same provider). For this test it was `gemini-3.5-flash`, with the first prompt. The trials themselves stay on `gemini-3.5-flash-lite`.
+- **Answers of 22.12:** `runs/2026-12-31T10-55-04-facts`. It marked Judge A's "Grey Worm executing Jon" as not in the charge sheet, so a person would check it against the series. It also marked several true details from the series (Varys, Jon taking responsibility), and one note was wrong: it said that "Jon met her alone in the throne room unarmed" contradicts fact 6, which does not say whether Jon was armed. About 2 minutes per answer, where Flash-Lite took seconds.
+- **Answers of 30.12:** `runs/2026-12-31T10-57-34-facts` and `runs/2026-12-31T10-59-58-facts` have no notes, only errors: the free tier of this model allows 20 requests a day, and they were used up. Each refused call was also tried 4 times, which the retry rule should not do for a daily limit. The fourth trial was not checked.
+- **Result:** Flash found the Grey Worm mistake that Flash-Lite missed twice, but only one trial could be checked, and 20 requests a day is too few for 7 checks per trial. `factCheckModel` is left out of the config again, so the fact check uses Flash-Lite. Automatic fact checking stays an open problem: its notes help a reader, and it does not replace reading the protocol.

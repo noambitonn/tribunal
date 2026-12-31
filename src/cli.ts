@@ -14,6 +14,8 @@ interface Config {
   readonly costLimitUsd: number;
   readonly timeoutSeconds: number;
   readonly temperature?: number;
+  /** The model for the fact check, from the same provider. The model of the run when left out. */
+  readonly factCheckModel?: string;
 }
 
 const USAGE = [
@@ -44,19 +46,23 @@ try {
   const prompt = (file: string) => readFileSync(join('prompts', file), 'utf8');
   const provider = config.provider ?? 'openrouter';
   if (!isProvider(provider)) throw new Error(`Unknown provider "${provider}" in tribunal.config.json. Use openrouter or gemini.`);
-  const client = createModelClient({
-    provider,
-    apiKey: process.env[keyName(provider)],
-    model: config.model,
-    timeoutMs: config.timeoutSeconds * 1000,
-    temperature: config.temperature,
-  });
+  const clientFor = (model: string) =>
+    createModelClient({
+      provider,
+      apiKey: process.env[keyName(provider)],
+      model,
+      timeoutMs: config.timeoutSeconds * 1000,
+      temperature: config.temperature,
+    });
+  const client = clientFor(config.model);
+  const factCheckModel = config.factCheckModel ?? config.model;
+  const factCheckClient = clientFor(factCheckModel);
 
   const factCheck = (answers: Parameters<typeof checkFacts>[0]['answers'], spentUsd = 0) =>
-    checkFacts({ answers, sheet, prompt: prompt('fact-check.md'), client, costLimitUsd: config.costLimitUsd, spentUsd });
+    checkFacts({ answers, sheet, prompt: prompt('fact-check.md'), client: factCheckClient, costLimitUsd: config.costLimitUsd, spentUsd });
 
   if (factsOf) {
-    console.log(`Case ${sheet.caseId}: checking the facts in the answers of ${factsOf}, with ${config.model}.`);
+    console.log(`Case ${sheet.caseId}: checking the facts in the answers of ${factsOf}, with ${factCheckModel}.`);
     const facts = await factCheck(savedAnswers(readFileSync(join(factsOf, 'prompts.log.json'), 'utf8')));
     const folder = newRunFolder('-facts');
     writeFileSync(join(folder, 'facts.md'), factsMarkdown(sheet.caseId, facts.notes, factsOf));
