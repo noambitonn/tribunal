@@ -123,3 +123,21 @@ We set the project up from a fresh copy on a second computer, on Windows. The no
   - In the second trial, Grey Worm cites fact 7 for the meeting in the throne room, which is in fact 6.
   - The format check cannot catch these. A check of facts is still open.
 - **Result:** in all 4 complete full trials with Gemini, over two days, each judge gave the same verdict every time, also when the arguments were new. This is a trend in few runs with one model, not a proof.
+
+## 31.12.2026: the two models compared
+
+A summary of the runs above. No new runs. All numbers count only the runs in this log.
+
+| | `nvidia/nemotron-3.5-lightning:free` (OpenRouter) | `gemini-3.5-flash-lite` (Google) |
+|---|---|---|
+| Full trials that finished | 1 of 4 (22.12 and 23.12) | 4 of 6. The 2 that stopped were before the retry change of 29.12; after it, 4 of 4. |
+| Answers rejected for format | In 6 of the 10 kept runs, and the reason 2 more runs stopped on 22.12 | None, in 44 answers |
+| Judges on the same arguments of 22.12, normal order | 8 runs. Judge A always NOT JUSTIFIED. Judge B once NOT JUSTIFIED. Judge C 3 times JUSTIFIED and 5 times NOT JUSTIFIED. | 2 complete runs and 2 partial ones. Every answer the same: A NOT JUSTIFIED, B JUSTIFIED, C NOT JUSTIFIED. |
+| Judges in full trials, with new arguments | 2 trials, Judge C different in each | 4 trials, the same 3 verdicts every time |
+| Time | 2 to 5 minutes for the judges alone, 6 to 12 for a full trial | Under 1 minute for a full trial |
+| Main problem | Format and changing verdicts | The model is sometimes busy (503) |
+
+- **Same direction:** with both models, each judge's most common verdict is the same: A NOT JUSTIFIED, B JUSTIFIED, C NOT JUSTIFIED. The models differ in how consistent they are, not in where the judges lean.
+- **Temperature:** with the free model, temperature 0 did not make the judges stable (29.12). With Gemini every run used temperature 0, so this does not show how much of its consistency comes from the setting and how much from the model.
+- **Limits:** few runs, on three days, with one model from each provider. This is a clear trend, not a proof. Both models still make factual mistakes that the format check does not catch (22.12 and 30.12).
+- **Decision for turn 2:** Gemini stays the model in `tribunal.config.json`. The free model stays available as a second provider.
