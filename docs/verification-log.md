@@ -156,3 +156,10 @@ A summary of the runs above. No new runs. All numbers count only the runs in thi
 
 - **Other notes:** "grief over Missandei" (22.12, Grey Worm) and "Winterfell and Dorne" (30.12, 2, Jon Snow) were marked as not in the charge sheet. Both come from the series, which is what that kind of note is for. Tyrion's own past (22.12) was marked too. It comes from his profile, not from the charge sheet. One note was wrong: Daenerys's plan to free other cities (30.12, 3, Tyrion Lannister) is in fact 4.
 - **Result:** the fact check found 1 of the 4 known mistakes, and marked one true statement. As it is, it can point a reader to some mistakes, but it misses most, so a protocol with no fact notes cannot be read as free of mistakes.
+
+## 31.12.2026: fact check with a stricter prompt
+
+- **Changed for this test only:** `prompts/fact-check.md` asked the model to pick out every statement about what happened first, and then to check the person, the event, the amount and the fact number of each one, and to list nothing that a fact supports in other words. The prompt as sent is in each `prompts.log.json`.
+- **Runs:** `runs/2026-12-31T10-46-22-facts`, `runs/2026-12-31T10-46-26-facts`, `runs/2026-12-31T10-47-32-facts` and `runs/2026-12-31T10-47-39-facts`, on the same 4 trials. 28 calls, 0 USD.
+- **Result:** it found none of the 4 known mistakes, not even "hundreds of thousands". The only notes were Tyrion's own past, twice, which comes from his profile. The stricter prompt made the model note less, not check more closely.
+- **Kept:** the first prompt, which found 1 of 4. With `gemini-3.5-flash-lite`, a better prompt alone does not make the fact check reliable.

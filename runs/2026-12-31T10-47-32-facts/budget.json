@@ -1,0 +1,74 @@
+{
+  "calls": [
+    {
+      "agent": "Fact check: Tyrion Lannister",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 2031,
+      "tokensOut": 4,
+      "costUsd": 0,
+      "seconds": 0.907593,
+      "temperature": 0
+    },
+    {
+      "agent": "Fact check: Judge C",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 2181,
+      "tokensOut": 4,
+      "costUsd": 0,
+      "seconds": 0.886946,
+      "temperature": 0
+    },
+    {
+      "agent": "Fact check: Judge A",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1994,
+      "tokensOut": 4,
+      "costUsd": 0,
+      "seconds": 0.890729,
+      "temperature": 0
+    },
+    {
+      "agent": "Fact check: Judge B",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1888,
+      "tokensOut": 4,
+      "costUsd": 0,
+      "seconds": 0.787453,
+      "temperature": 0
+    },
+    {
+      "agent": "Fact check: Daenerys Targaryen",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1966,
+      "tokensOut": 4,
+      "costUsd": 0,
+      "seconds": 0.941095,
+      "temperature": 0
+    },
+    {
+      "agent": "Fact check: Grey Worm",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 2112,
+      "tokensOut": 4,
+      "costUsd": 0,
+      "seconds": 2.971548,
+      "temperature": 0
+    },
+    {
+      "agent": "Fact check: Jon Snow",
+      "model": "gemini-3.5-flash-lite",
+      "tokensIn": 1941,
+      "tokensOut": 4,
+      "costUsd": 0,
+      "seconds": 3.283213,
+      "temperature": 0
+    }
+  ],
+  "totals": {
+    "calls": 7,
+    "tokensIn": 14113,
+    "tokensOut": 28,
+    "costUsd": 0,
+    "seconds": 10.668577
+  }
+}
