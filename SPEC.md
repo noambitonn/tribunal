@@ -78,6 +78,22 @@ Turn 1 gave one complete trial, and showed two weak points (`docs/verification-l
 - The free tiers limit requests per day. A judges-only run needs at least 3 requests and a full trial at least 7, so the measurements are spread over two days.
 - The new key is a secret like the first one: only in `.env`, never in a commit or a message.
 
+### The fact check
+The format check cannot see a wrong fact. Four have been found so far (`docs/verification-log.md`, 22.12 and 30.12): Judge A's "Grey Worm executing Jon", which does not happen in the series; "hundreds of thousands" killed, where the charge sheet says "huge numbers"; Tyrion's plea for mercy, which was Jon's; and fact 7 cited for the throne room, which is fact 6.
+
+**What it does.** After a run, each of the 7 answers goes to the model once more, in a separate call, with the charge sheet and a fact-check prompt (`prompts/fact-check.md`). The call lists every claim in the answer that the charge sheet does not support, in one of three kinds:
+- **Contradicts the charge sheet**, such as a wrong number or a wrong person.
+- **Wrong fact number**: the claim is in the charge sheet, under another number.
+- **Not in the charge sheet**: it may come from the series, so a person checks it.
+
+**What it never does.** It does not change, remove or score any answer or verdict, and it does not stop the run. Its notes go into a separate file, `facts.md`, one section per agent, and the protocol only points to it. A judge never sees the fact check, and the fact check never compares or counts the verdicts.
+
+**How we will know it works.**
+- Run on the kept runs of 22.12 and 30.12, it lists all 4 known mistakes. The verification log records what it found, and what it marked that is in fact right.
+- New tests with the fake model: one fact-check call per answer, a run that never stops because of the fact check, and a protocol with no verdict changed.
+- The fact-check calls appear in `budget.json` and `prompts.log.json` like every other call, and the cost limit covers them.
+
+**Pitfalls.** The checker is a model too: it can miss a mistake or mark a true sentence. That is why it only writes notes for a person to read, and why its notes are checked against the 4 known mistakes before they are trusted. A full trial now needs at least 14 requests instead of 7.
+
 ### Not in this part
-- A check for facts that are not in the charge sheet or the series, such as Judge A's line about Grey Worm. It is its own step, after the two models are compared.
 - A web page (turn 3).

@@ -1,7 +1,8 @@
+import type { FactNotes } from './fact-check.ts';
 import type { Call, TribunalResult } from './tribunal.ts';
 
 /** The protocol: the case, the 4 arguments, then each verdict in its own section. It never combines the verdicts. */
-export function protocolMarkdown(result: TribunalResult): string {
+export function protocolMarkdown(result: TribunalResult, options: { factCheck?: boolean } = {}): string {
   const { sheet } = result;
   const model = [...new Set(result.calls.map((call) => call.reply.model))].join(', ');
   const temperature = [...new Set(result.calls.map((call) => call.reply.temperature ?? 'default'))].join(', ');
@@ -10,10 +11,21 @@ export function protocolMarkdown(result: TribunalResult): string {
     `**Question:** ${sheet.question}`,
     `**Model:** ${model}. **Temperature:** ${temperature}. **Speaking order:** ${result.order}.`,
     ...(result.argumentsFrom ? [`**Arguments:** reused from \`${result.argumentsFrom}\`. Only the judges were asked in this run.`] : []),
+    ...(options.factCheck ? ['**Fact check:** notes on each answer are in `facts.md`. They change no answer and no verdict.'] : []),
     '## Arguments',
     ...result.arguments.map(({ advocate, text }) => `### ${advocate.name} (${advocate.side})\n\n${shiftHeadings(text)}`),
     '## Verdicts',
     ...result.verdicts.map(({ judge, text }) => `### ${judge.name}\n\n${shiftHeadings(text)}`),
+  ].join('\n\n') + '\n';
+}
+
+/** The fact checker's notes, one section per agent, in the order of the answers. */
+export function factsMarkdown(caseId: string, notes: readonly FactNotes[], source?: string): string {
+  return [
+    `# Fact check of case ${caseId}`,
+    ...(source ? [`**Answers:** from \`${source}\`.`] : []),
+    'A model compared each answer with the charge sheet and listed the statements it does not support. These are notes for a person to check. The model can miss a mistake or mark a true statement. They change no answer and no verdict.',
+    ...notes.map(({ agent, notes: text }) => `## ${agent}\n\n${text}`),
   ].join('\n\n') + '\n';
 }
 

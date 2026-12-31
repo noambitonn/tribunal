@@ -2,8 +2,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseChargeSheet } from './charge-sheet.ts';
 import type { SpeakingOrder } from './messages.ts';
+import { checkFacts, savedAnswers } from './fact-check.ts';
 import { createModelClient, isProvider, keyName } from './model-client.ts';
-import { budgetJson, promptsLogJson, protocolMarkdown } from './run-files.ts';
+import { budgetJson, factsMarkdown, promptsLogJson, protocolMarkdown } from './run-files.ts';
 import { savedArguments } from './saved-run.ts';
 import { runTribunal, TribunalStopped } from './tribunal.ts';
 
@@ -16,9 +17,10 @@ interface Config {
 }
 
 const USAGE = [
-  'Usage: npm run tribunal -- cases/TRB-JS-001.md [--order normal|reversed] [--arguments-from runs/<folder>]',
+  'Usage: npm run tribunal -- cases/TRB-JS-001.md [--order normal|reversed] [--arguments-from runs/<folder>] [--check-facts runs/<folder>]',
   '  --order           the order in which the judges read the arguments (normal by default)',
   '  --arguments-from  reuse the arguments of an earlier run and ask only the judges',
+  '  --check-facts     only check the facts in the answers of an earlier run',
 ].join('\n');
 
 const [casePath, ...flags] = process.argv.slice(2);
@@ -28,9 +30,10 @@ const flag = (name: string) => {
 };
 const order = (flag('--order') ?? 'normal') as SpeakingOrder;
 const argumentsFrom = flag('--arguments-from');
-const known = new Set(['--order', '--arguments-from']);
+const factsOf = flag('--check-facts');
+const known = new Set(['--order', '--arguments-from', '--check-facts']);
 const badFlag = flags.some((value, index) => index % 2 === 0 && !known.has(value)) || flags.length % 2 === 1;
-if (!casePath || casePath.startsWith('--') || badFlag || !['normal', 'reversed'].includes(order)) {
+if (!casePath || casePath.startsWith('--') || badFlag || !['normal', 'reversed'].includes(order) || (factsOf && (argumentsFrom || flag('--order')))) {
   console.error(USAGE);
   process.exit(1);
 }
@@ -49,6 +52,20 @@ try {
     temperature: config.temperature,
   });
 
+  const factCheck = (answers: Parameters<typeof checkFacts>[0]['answers'], spentUsd = 0) =>
+    checkFacts({ answers, sheet, prompt: prompt('fact-check.md'), client, costLimitUsd: config.costLimitUsd, spentUsd });
+
+  if (factsOf) {
+    console.log(`Case ${sheet.caseId}: checking the facts in the answers of ${factsOf}, with ${config.model}.`);
+    const facts = await factCheck(savedAnswers(readFileSync(join(factsOf, 'prompts.log.json'), 'utf8')));
+    const folder = newRunFolder('-facts');
+    writeFileSync(join(folder, 'facts.md'), factsMarkdown(sheet.caseId, facts.notes, factsOf));
+    writeFileSync(join(folder, 'budget.json'), budgetJson(facts));
+    writeFileSync(join(folder, 'prompts.log.json'), promptsLogJson(facts));
+    console.log(`Done: ${folder}/facts.md`);
+    process.exit(0);
+  }
+
   const saved = argumentsFrom
     ? { from: argumentsFrom, arguments: savedArguments(readFileSync(join(argumentsFrom, 'prompts.log.json'), 'utf8')) }
     : undefined;
@@ -65,10 +82,19 @@ try {
     prompts: { advocateFormat: prompt('format-advocate.md'), judgeFormat: prompt('format-judge.md'), profile: prompt },
   });
 
+  const answers = [
+    ...result.arguments.map(({ advocate, text }) => ({ agent: advocate.name, text })),
+    ...result.verdicts.map(({ judge, text }) => ({ agent: judge.name, text })),
+  ];
+  const spent = result.calls.reduce((total, call) => total + call.reply.costUsd, 0);
+  const facts = await factCheck(answers, spent);
+  const calls = { calls: [...result.calls, ...facts.calls] };
+
   const folder = newRunFolder('');
-  writeFileSync(join(folder, 'protocol.md'), protocolMarkdown(result));
-  writeFileSync(join(folder, 'budget.json'), budgetJson(result));
-  writeFileSync(join(folder, 'prompts.log.json'), promptsLogJson(result));
+  writeFileSync(join(folder, 'protocol.md'), protocolMarkdown(result, { factCheck: true }));
+  writeFileSync(join(folder, 'facts.md'), factsMarkdown(sheet.caseId, facts.notes));
+  writeFileSync(join(folder, 'budget.json'), budgetJson(calls));
+  writeFileSync(join(folder, 'prompts.log.json'), promptsLogJson(calls));
   console.log(`Done: ${folder}/protocol.md`);
 } catch (error) {
   console.error(`The run stopped: ${(error as Error).message}`);

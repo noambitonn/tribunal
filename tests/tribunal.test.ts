@@ -101,6 +101,16 @@ test('the protocol keeps the 3 verdicts apart and never counts them', async () =
   expect(protocol).not.toMatch(/\b(of 3|majority|overall|in total)\b/i);
 });
 
+test('the protocol points to the fact check only when there is one, and keeps every verdict as it was', async () => {
+  const { client } = fakeClient(answers);
+  const result = await runTribunal({ sheet, prompts, client, costLimitUsd: 0 });
+  const plain = protocolMarkdown(result);
+  const withFacts = protocolMarkdown(result, { factCheck: true });
+  expect(plain).not.toContain('facts.md');
+  expect(withFacts).toContain('**Fact check:** notes on each answer are in `facts.md`. They change no answer and no verdict.');
+  expect(withFacts.replace(/\*\*Fact check:\*\*[^\n]*\n\n/, '')).toBe(plain);
+});
+
 test('the budget lists every call with its totals, and the log keeps every input', async () => {
   const { client } = fakeClient(answers);
   const result = await runTribunal({ sheet, prompts, client, costLimitUsd: 0 });
