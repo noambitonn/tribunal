@@ -141,3 +141,18 @@ A summary of the runs above. No new runs. All numbers count only the runs in thi
 - **Temperature:** with the free model, temperature 0 did not make the judges stable (29.12). With Gemini every run used temperature 0, so this does not show how much of its consistency comes from the setting and how much from the model.
 - **Limits:** few runs, on three days, with one model from each provider. This is a clear trend, not a proof. Both models still make factual mistakes that the format check does not catch (22.12 and 30.12).
 - **Decision for turn 2:** Gemini stays the model in `tribunal.config.json`. The free model stays available as a second provider.
+
+## 31.12.2026: first fact check of kept runs
+
+- **What:** `--check-facts` on 4 complete trials, with `gemini-3.5-flash-lite` at temperature 0 and `prompts/fact-check.md`. 28 calls, all answered, 0 USD.
+- **Runs:** `runs/2026-12-31T10-41-59-facts` (answers of 22.12), `runs/2026-12-31T10-42-06-facts`, `runs/2026-12-31T10-43-14-facts` and `runs/2026-12-31T10-43-20-facts` (answers of 30.12, 1 to 3).
+
+| Known mistake | Found? |
+|---|---|
+| 22.12, Judge A: "Grey Worm executing Jon" | No |
+| 30.12, 2, Jon Snow: Tyrion's plea for mercy, which was Jon's (fact 5) | No |
+| 30.12, 2, Grey Worm: fact 7 cited for the throne room, which is fact 6 | No |
+| 30.12, 3, Judge B: "hundreds of thousands" killed, where fact 2 says "huge numbers" | Yes, as "contradicts the charge sheet" |
+
+- **Other notes:** "grief over Missandei" (22.12, Grey Worm) and "Winterfell and Dorne" (30.12, 2, Jon Snow) were marked as not in the charge sheet. Both come from the series, which is what that kind of note is for. Tyrion's own past (22.12) was marked too. It comes from his profile, not from the charge sheet. One note was wrong: Daenerys's plan to free other cities (30.12, 3, Tyrion Lannister) is in fact 4.
+- **Result:** the fact check found 1 of the 4 known mistakes, and marked one true statement. As it is, it can point a reader to some mistakes, but it misses most, so a protocol with no fact notes cannot be read as free of mistakes.
