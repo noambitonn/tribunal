@@ -9,6 +9,8 @@ export interface ModelReply {
   readonly seconds: number;
   /** The temperature sent with the call, or undefined when the model's own default was used. */
   readonly temperature?: number;
+  /** How many times the call was sent again after a failure that may pass. */
+  readonly retries?: number;
 }
 
 /** Sends one input to a model. The run receives it as a parameter, so tests can pass a fake. */
@@ -105,10 +107,12 @@ export function createModelClient(options: ModelClientOptions): ModelClient {
     // OpenRouter can report a provider's failure inside a 200 response.
     if (status !== 200 || !body || body.error) {
       const code = status !== 200 ? status : Number(body?.error?.code ?? 502);
-      throw new ModelError(
-        `${name} error ${code}: ${body?.error?.message ?? 'unreadable response'}`,
-        code === 408 || code === 429 || code >= 500,
-      );
+      const message = body?.error?.message ?? 'unreadable response';
+      // A daily limit does not pass by waiting a minute, so it is not tried again.
+      if (code === 429 && /per[\s_-]?day/i.test(message)) {
+        throw new ModelError(`${name} daily limit reached, try again tomorrow: ${message}`, false);
+      }
+      throw new ModelError(`${name} error ${code}: ${message}`, code === 408 || code === 429 || code >= 500);
     }
 
     const choice = body.choices?.[0];
@@ -135,7 +139,7 @@ export function createModelClient(options: ModelClientOptions): ModelClient {
   return async (input) => {
     for (let tried = 1; ; tried++) {
       try {
-        return await attempt(input);
+        return { ...(await attempt(input)), retries: tried - 1 };
       } catch (error) {
         if (!(error instanceof ModelError && error.retryable) || tried >= attempts) throw error;
         await wait(retryDelayMs * 2 ** (tried - 1));

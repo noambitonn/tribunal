@@ -122,3 +122,10 @@ test('the budget lists every call with its totals, and the log keeps every input
   expect(log.map((entry: { agent: string }) => entry.agent)).toEqual(result.calls.map((call) => call.agent));
   expect(log[0].user).toContain(sheet.text.trim());
 });
+
+test('the budget shows how many times a call was sent again, when the client reports it', () => {
+  const input = { system: 's', user: 'u' };
+  const reply = { text: 't', model: 'fake/model', tokensIn: 1, tokensOut: 1, costUsd: 0, seconds: 1, retries: 2 };
+  const budget = JSON.parse(budgetJson({ calls: [{ agent: 'Judge A', input, reply }] }));
+  expect(budget.calls[0].retries).toBe(2);
+});

@@ -38,6 +38,7 @@ export function budgetJson(result: { readonly calls: readonly Call[] }): string 
     costUsd: reply.costUsd,
     seconds: round(reply.seconds),
     ...(reply.temperature === undefined ? {} : { temperature: reply.temperature }),
+    ...(reply.retries === undefined ? {} : { retries: reply.retries }),
   }));
   const sum = (pick: (call: (typeof calls)[number]) => number) => round(calls.reduce((total, call) => total + pick(call), 0));
   const totals = {

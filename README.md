@@ -51,7 +51,7 @@ The program prints two lines and then nothing until it ends. **This is expected.
 
 ### Daily limit
 
-One run needs at least 7 requests: 4 advocates and 3 judges. An answer in the wrong format is asked again once. A call that fails because the model is busy or cannot be reached is tried up to 4 times, waiting 20, 40 and then 80 seconds, so a bad day can take many more requests.
+One run needs at least 7 requests: 4 advocates and 3 judges. An answer in the wrong format is asked again once. A call that fails because the model is busy or cannot be reached is tried up to 4 times, waiting 20, 40 and then 80 seconds, so a bad day can take many more requests. `budget.json` shows how many times each call was sent again. When a daily limit is reached, the run stops at once and says so.
 
 - **Gemini:** the free requests per day depend on the model. AI Studio shows your limits. When the model is busy, Google answers 503 ("high demand"). This passes, so wait a few minutes and run again.
 - **OpenRouter:** without bought credits, 50 requests a day on free models, and failed requests count too.

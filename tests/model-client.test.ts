@@ -94,6 +94,26 @@ test.each<[string, Step]>([
   expect(requests).toHaveLength(2);
 });
 
+test('does not try again when the daily limit is reached', async () => {
+  const daily = { status: 429, body: [{ error: { code: 429, message: 'Quota exceeded: generate_content_free_tier_requests, limit: 20. Generate content requests per day limit exceeded on Free Tier.' } }] };
+  const { client, requests } = setupWith({ provider: 'gemini' }, daily, { body: good });
+  await expect(client(input)).rejects.toThrow('Gemini daily limit reached, try again tomorrow');
+  expect(requests).toHaveLength(1);
+});
+
+test('OpenRouter\'s daily limit on free models is not tried again either', async () => {
+  const daily = { status: 429, body: { error: { code: 429, message: 'Rate limit exceeded: free-models-per-day.' } } };
+  const { client, requests } = setup(daily, { body: good });
+  await expect(client(input)).rejects.toThrow('OpenRouter daily limit reached');
+  expect(requests).toHaveLength(1);
+});
+
+test('reports how many times a call was sent again', async () => {
+  const busy = { status: 503, body: [{ error: { code: 503, message: 'high demand' } }] };
+  expect((await setup({ body: good }).client(input)).retries).toBe(0);
+  expect((await setupWith({ provider: 'gemini' }, busy, busy, { body: good }).client(input)).retries).toBe(2);
+});
+
 test('tries 4 times in all, waiting twice as long before each retry, then stops', async () => {
   const failure = { status: 429, body: { error: { message: 'slow down' } } };
   const waits: number[] = [];
